@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react'
 import { useShop } from '../store'
 import { DEFAULT_FILTERS, useFilters, type SortKey } from '../lib/router'
-import { cx, imgSrc, norm, pct, plural, tenge } from '../lib/util'
+import { cx, norm, pct, picSrc, plural, tenge } from '../lib/util'
 import { Button, CardSkeleton, Empty, Modal } from '../components/ui'
 import { Grid, ProductCard } from '../components/ProductCard'
 
@@ -38,10 +38,10 @@ function FilterPanel({ cat, bounds, brands }: { cat?: string; bounds: [number, n
         <h3 className="mb-3 font-semibold">Категории</h3>
         <ul className="space-y-0.5">
           <li><a href="#catalog" className={cx('flex items-center gap-3 rounded-xl px-2 py-1.5 text-[15px] hover:bg-white', !cat && 'bg-white font-semibold shadow-card')}>
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#EEEDE5]"><img src={imgSrc('1f9fa')} alt="" className="h-5 w-5" /></span> Все товары</a></li>
+            <img src={picSrc('1f9fa')} alt="" className="h-8 w-8 rounded-lg object-cover" /> Все товары</a></li>
           {categories.map((c) => (
             <li key={c.id}><a href={`#catalog-${c.id}`} className={cx('flex items-center gap-3 rounded-xl px-2 py-1.5 text-[15px] hover:bg-white', cat === c.id && 'bg-white font-semibold shadow-card')}>
-              <span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: c.tint }}><img src={imgSrc(c.img)} alt="" className="h-5 w-5" /></span>{c.name}</a></li>
+              <img src={picSrc(c.img)} alt="" className="h-8 w-8 rounded-lg object-cover" />{c.name}</a></li>
           ))}
         </ul>
       </div>
@@ -145,7 +145,7 @@ export default function Catalog({ cat }: { cat?: string }) {
           <p className="text-sm font-medium" style={{ color: category.deep }}><a href="#catalog" className="hover:underline">Каталог</a> / {category.short}</p>
           <h1 className="mt-2 max-w-[70%] font-display text-[28px] font-semibold leading-tight sm:text-[40px]">{category.name}</h1>
           <p className="mt-1 text-ink/70">{base.length} {plural(base.length, 'товар', 'товара', 'товаров')}</p>
-          <img src={imgSrc(category.img)} alt="" className="absolute -bottom-4 right-4 w-28 rotate-6 sm:right-10 sm:w-40" />
+          <img src={picSrc(category.img)} alt="" className="absolute bottom-4 right-4 h-24 w-24 rotate-3 rounded-3xl object-cover shadow-lift sm:bottom-6 sm:right-8 sm:h-36 sm:w-36" />
         </div>
       )}
       {!category && (
@@ -154,7 +154,7 @@ export default function Catalog({ cat }: { cat?: string }) {
           <div className="no-bar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 lg:hidden">
             {categories.map((c) => (
               <a key={c.id} href={`#catalog-${c.id}`} className="flex shrink-0 items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm font-medium shadow-card">
-                <span className="grid h-8 w-8 place-items-center rounded-full" style={{ background: c.tint }}><img src={imgSrc(c.img)} alt="" className="h-5 w-5" /></span>{c.short}
+                <img src={picSrc(c.img)} alt="" className="h-8 w-8 rounded-full object-cover" />{c.short}
               </a>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import { PHOTOS } from '../data/photos'
 import { useState } from 'react'
 import { Check, ChevronDown, LogOut, Package, RotateCcw } from 'lucide-react'
 import { STATUS, type Order, useCart, useFav, useShop, useUI, useUser } from '../store'
@@ -45,7 +46,7 @@ export function OrderDone({ id }: { id: string }) {
           <div><dt className="text-muted">Сумма</dt><dd className="font-semibold">{tenge(order.total)}</dd></div>
         </dl>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {order.lines.map((l) => <span key={l.id} className="grid h-12 w-12 place-items-center rounded-xl bg-[#F4F3EC]" title={`${l.name} × ${l.qty}`}><img src={imgSrc(l.img)} alt={l.name} className="h-8 w-8" /></span>)}
+          {order.lines.map((l) => <img key={l.id} src={PHOTOS[l.id] || imgSrc(l.img)} alt={l.name} title={`${l.name} × ${l.qty}`} className="h-12 w-12 rounded-xl object-cover" />)}
         </div>
         <div className="mt-8 flex flex-col justify-center gap-2 sm:flex-row">
           <a href="#account"><Button variant="ghost" size="lg" className="w-full">Мои заказы</Button></a>
@@ -130,7 +131,7 @@ function OrderRow({ o }: { o: Order }) {
       </div>
       <div className="mt-4 flex items-center gap-2">
         <div className="flex -space-x-2">
-          {o.lines.slice(0, 5).map((l) => <span key={l.id} className="grid h-11 w-11 place-items-center rounded-full bg-[#F4F3EC] ring-2 ring-white"><img src={imgSrc(l.img)} alt="" className="h-7 w-7" /></span>)}
+          {o.lines.slice(0, 5).map((l) => <img key={l.id} src={PHOTOS[l.id] || imgSrc(l.img)} alt="" className="h-11 w-11 rounded-full object-cover ring-2 ring-white" />)}
         </div>
         {o.lines.length > 5 && <span className="text-sm text-muted">+{o.lines.length - 5}</span>}
         <span className="ml-auto text-lg font-bold tabular-nums">{tenge(o.total)}</span>

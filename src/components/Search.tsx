@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Clock, Plus, Search as SearchIcon, X } from 'lucide-react'
 import { useCart, useShop, useUI } from '../store'
 import { go, useFilters } from '../lib/router'
-import { cx, imgSrc, norm, safeStorage, tenge } from '../lib/util'
+import { cx, norm, picSrc, safeStorage, tenge } from '../lib/util'
 import { useAddToCart } from './ProductCard'
 import { Photo } from './ui'
 
@@ -117,7 +117,7 @@ export function Search({ className, autoFocus }: { className?: string; autoFocus
           )}
           {cats.map((c) => (
             <a key={c.id} href={`#catalog-${c.id}`} onClick={() => { patch({ q: '' }); setOpen(false) }} className="flex items-center gap-3 rounded-2xl p-2 hover:bg-[#F6F5EF]">
-              <span className="grid h-11 w-11 place-items-center rounded-xl" style={{ background: c.tint }}><img src={imgSrc(c.img)} alt="" className="h-7 w-7" /></span>
+              <img src={picSrc(c.img)} alt="" className="h-11 w-11 rounded-xl object-cover" />
               <span className="text-[15px]">Категория: <b className="font-semibold">{c.name}</b></span>
             </a>
           ))}

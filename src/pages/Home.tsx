@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Clock, Leaf, Plus, RefreshCcw, ShieldCheck, Star, Timer, Truck } from 'lucide-react'
+import { ArrowRight, Bike, Clock, Leaf, PackageCheck, Plus, RefreshCcw, ShieldCheck, ShoppingBasket, Star, Timer, Truck } from 'lucide-react'
 import { useCart, useFav, useShop, useUI } from '../store'
 import { BRANDS } from '../data/catalog'
 import { useFilters } from '../lib/router'
-import { cx, imgSrc, pct, tenge } from '../lib/util'
+import { cx, imgSrc, pct, picSrc, tenge } from '../lib/util'
+import { PHOTOS } from '../data/photos'
 import { Button, CardSkeleton, SectionHead, Stepper } from '../components/ui'
 import { ProductCard, Shelf, useAddToCart } from '../components/ProductCard'
 
@@ -47,14 +48,6 @@ function Hero() {
   const setQty = useCart((s) => s.set)
   const addToCart = useAddToCart()
   const dealImg = useRef<HTMLImageElement>(null)
-  const pieces = [
-    { img: '1f951', cls: 'left-[6%] top-[14%] w-[22%] [animation-delay:-1s]' },
-    { img: '1f353', cls: 'right-[10%] top-[4%] w-[19%] [animation-delay:-3s]' },
-    { img: '1f950', cls: 'left-[34%] top-[2%] w-[20%] [animation-delay:-2s]' },
-    { img: '1f345', cls: 'right-[2%] top-[40%] w-[22%] [animation-delay:-4s]' },
-    { img: '1f95b', cls: 'left-[2%] top-[50%] w-[21%] [animation-delay:-5s]' },
-    { img: '1f955', cls: 'left-[8%] bottom-[6%] w-[19%] [animation-delay:-2.5s]' },
-  ]
   return (
     <section className="relative overflow-hidden bg-basil-deep">
       <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rounded-full bg-[radial-gradient(circle,rgba(207,242,107,.28),transparent_65%)]" />
@@ -91,18 +84,17 @@ function Hero() {
           </ul>
         </div>
 
-        <div className="relative mx-auto aspect-square w-full max-w-[360px] md:max-w-[540px]">
-          <div className="absolute inset-[10%] rounded-full bg-lime" />
-          <div className="absolute inset-[22%] rounded-full bg-[#BFE65A]" />
-          {pieces.map((p) => (
-            <img key={p.img} src={imgSrc(p.img)} alt="" aria-hidden className={cx('absolute animate-float drop-shadow-[0_24px_24px_rgba(0,0,0,.28)]', p.cls)} />
-          ))}
-          <img src={imgSrc('1f9fa')} alt="Корзина с продуктами" className="absolute left-1/2 top-1/2 w-[44%] -translate-x-1/2 -translate-y-[42%] drop-shadow-[0_30px_30px_rgba(0,0,0,.3)]" />
+        <div className="relative mx-auto w-full max-w-[420px] pb-10 md:max-w-[560px]">
+          <div className="grid aspect-square grid-cols-2 grid-rows-2 gap-3 sm:gap-4">
+            <img src={PHOTOS.p7} alt="Клубника" className="row-span-2 h-full w-full rounded-[28px] object-cover shadow-lift ring-1 ring-white/10" />
+            <img src={PHOTOS.b3} alt="Круассан" className="h-full w-full rounded-[28px] object-cover shadow-lift ring-1 ring-white/10" />
+            <img src={PHOTOS.p14} alt="Авокадо" className="h-full w-full rounded-[28px] object-cover shadow-lift ring-1 ring-white/10" />
+          </div>
           {deal && (
-            <div className="absolute bottom-[4%] right-0 w-[min(260px,62%)] rounded-3xl bg-white p-3 shadow-lift sm:right-[2%]">
+            <div className="absolute bottom-0 left-[8%] w-[min(270px,80%)] rounded-3xl bg-white p-3 shadow-lift sm:left-[-6%]">
               <div className="flex items-center gap-3">
-                <div className="relative grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[#FFF0C2]">
-                  <img ref={dealImg} src={imgSrc(deal.img)} alt="" className="h-11 w-11" />
+                <div className="relative h-16 w-16 shrink-0">
+                  <img ref={dealImg} src={deal.photo || imgSrc(deal.img)} alt="" className="h-16 w-16 rounded-2xl object-cover" />
                   {pct(deal.price, deal.oldPrice) > 0 && <span className="absolute -left-1.5 -top-1.5 rounded-full bg-tomato px-1.5 py-0.5 text-[11px] font-bold text-white">−{pct(deal.price, deal.oldPrice)}%</span>}
                 </div>
                 <div className="min-w-0">
@@ -144,13 +136,11 @@ function Categories() {
             style={{ ['--t' as string]: c.tint }}
           >
             <span className="absolute inset-0 hidden sm:block" style={{ background: c.tint }} />
-            <span className="relative grid aspect-square w-full place-items-center rounded-[20px] sm:hidden" style={{ background: c.tint }}>
-              <img src={imgSrc(c.img)} alt="" className="h-3/5 w-3/5" />
-            </span>
+            <img src={picSrc(c.img)} alt="" className="relative aspect-square w-full rounded-[20px] object-cover sm:hidden" />
             <span className="relative block text-[12px] font-medium leading-tight text-ink sm:max-w-[80%] sm:text-[16px] sm:font-semibold">
               <span className="sm:hidden">{c.short}</span><span className="hidden sm:inline">{c.name}</span>
             </span>
-            <img src={imgSrc(c.img)} alt="" className="relative ml-auto mt-3 hidden h-24 w-24 transition duration-500 group-hover:-rotate-6 group-hover:scale-110 sm:block lg:h-28 lg:w-28" />
+            <img src={picSrc(c.img)} alt="" className="relative mt-3 hidden aspect-[4/3] w-full rounded-2xl object-cover transition duration-500 group-hover:scale-[1.04] sm:block" />
           </a>
         ))}
       </div>
@@ -171,19 +161,19 @@ function Promos() {
         <p className="font-display text-[26px] font-semibold leading-tight">Скидки недели<br />до −30%</p>
         <p className="mt-2 max-w-[22ch] text-white/85">Фрукты, сыры и рыба по сниженным ценам</p>
         <span className="mt-5 inline-flex items-center gap-1 font-semibold">Смотреть <ArrowRight size={17} className="transition group-hover:translate-x-1" /></span>
-        <img src={imgSrc('1f34a')} alt="" className="absolute -bottom-6 -right-4 w-36 rotate-12 transition duration-500 group-hover:rotate-0 sm:w-40" />
+        <img src={picSrc('1f34a')} alt="" className="absolute -bottom-5 -right-5 h-36 w-36 rotate-6 rounded-3xl object-cover shadow-lift transition duration-500 group-hover:rotate-0" />
       </a>
       <a href="#catalog-bakery" className="group relative overflow-hidden rounded-[28px] bg-[#F7E9D2] p-6 text-ink md:min-h-[220px]">
         <p className="font-display text-[26px] font-semibold leading-tight">Хлеб из печи<br />каждое утро</p>
         <p className="mt-2 max-w-[24ch] text-ink/70">Пекарня печёт с 5 утра, к завтраку уже у вас</p>
         <span className="mt-5 inline-flex items-center gap-1 font-semibold">В пекарню <ArrowRight size={17} className="transition group-hover:translate-x-1" /></span>
-        <img src={imgSrc('1f956')} alt="" className="absolute -bottom-4 -right-6 w-40 -rotate-12 transition duration-500 group-hover:rotate-0" />
+        <img src={picSrc('1f956')} alt="" className="absolute -bottom-5 -right-5 h-36 w-36 -rotate-6 rounded-3xl object-cover shadow-lift transition duration-500 group-hover:rotate-0" />
       </a>
       <button onClick={copy} className="group relative overflow-hidden rounded-[28px] bg-lime p-6 text-left text-basil-deep md:min-h-[220px]">
         <p className="font-display text-[26px] font-semibold leading-tight">−10% на первый заказ</p>
         <p className="mt-2 max-w-[24ch] text-basil-deep/75">Нажмите, чтобы скопировать промокод</p>
         <span className="mt-5 inline-block rounded-xl border-2 border-dashed border-basil-deep/40 px-4 py-2 font-display text-lg font-semibold tracking-wide">СОЧНО10</span>
-        <img src={imgSrc('1f381')} alt="" className="absolute -bottom-3 -right-3 w-32 rotate-12 transition duration-500 group-hover:rotate-0" />
+        <img src={picSrc('1f381')} alt="" className="absolute -bottom-5 -right-5 h-32 w-32 rotate-6 rounded-3xl object-cover shadow-lift transition duration-500 group-hover:rotate-0" />
       </button>
     </section>
   )
@@ -202,9 +192,9 @@ function FreshFeature() {
           <p className="mt-3 max-w-[30ch] text-basil-deep/75">Теплицы Алматинской области в 40 минутах от склада. С грядки до вас — меньше суток.</p>
           <a href="#catalog-produce" className="mt-6 w-fit"><Button>Весь урожай <ArrowRight size={18} /></Button></a>
           <div className="relative mt-8 h-40 lg:mt-auto">
-            <img src={imgSrc('1f96c')} alt="" className="absolute bottom-0 left-0 w-32 -rotate-12" />
-            <img src={imgSrc('1f345')} alt="" className="absolute bottom-2 left-24 w-28" />
-            <img src={imgSrc('1f955')} alt="" className="absolute bottom-0 left-44 w-28 rotate-12" />
+            <img src={PHOTOS.p24} alt="" className="absolute bottom-0 left-0 h-28 w-28 -rotate-6 rounded-3xl object-cover shadow-lift" />
+            <img src={PHOTOS.p15} alt="" className="absolute bottom-4 left-24 h-28 w-28 rotate-3 rounded-3xl object-cover shadow-lift" />
+            <img src={PHOTOS.p17} alt="" className="absolute bottom-0 left-48 h-28 w-28 rotate-6 rounded-3xl object-cover shadow-lift" />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
@@ -225,7 +215,7 @@ function Brands() {
       <div className="no-bar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-6">
         {BRANDS.map((b) => (
           <a key={b.name} href="#catalog" onClick={() => { reset(); patch({ brands: [b.name] }) }} className="group w-[220px] shrink-0 snap-start rounded-[24px] bg-white p-5 shadow-card transition hover:-translate-y-1 hover:shadow-lift sm:w-auto">
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#F4F3EC] transition group-hover:bg-basil-soft"><img src={imgSrc(b.img)} alt="" className="h-9 w-9" /></span>
+            <img src={picSrc(b.img)} alt="" className="h-14 w-14 rounded-2xl object-cover transition group-hover:scale-105" />
             <p className="mt-4 font-display text-[17px] font-semibold">{b.name}</p>
             <p className="mt-1 text-[14px] leading-snug text-muted">{b.note}</p>
           </a>
@@ -252,7 +242,7 @@ function Reviews() {
             <blockquote className="mt-4 flex-1 text-[16px] leading-relaxed text-ink">{r.text}</blockquote>
             <figcaption className="mt-5 flex items-center justify-between">
               <span><b className="font-semibold">{r.name}</b> <span className="text-muted">{r.city}</span></span>
-              <span className="flex -space-x-2">{r.items.map((i) => <span key={i} className="grid h-9 w-9 place-items-center rounded-full bg-[#F4F3EC] ring-2 ring-white"><img src={imgSrc(i)} alt="" className="h-6 w-6" /></span>)}</span>
+              <span className="flex -space-x-2">{r.items.map((i) => <img key={i} src={picSrc(i)} alt="" className="h-9 w-9 rounded-full object-cover ring-2 ring-white" />)}</span>
             </figcaption>
           </figure>
         ))}
@@ -264,9 +254,9 @@ function Reviews() {
 /* ─── Как работает доставка ─── */
 function Delivery() {
   const steps = [
-    { img: '1f9fa', t: 'Соберите корзину', s: 'Из 90+ продуктов, поиск найдёт любой за секунду' },
-    { img: '1f95a', t: 'Мы соберём вручную', s: 'Сборщик проверит свежесть и сроки годности' },
-    { img: '1f6f5', t: 'Курьер привезёт', s: 'За 60 минут или в выбранный час, оплата Kaspi или картой' },
+    { icon: ShoppingBasket, t: 'Соберите корзину', s: 'Почти 90 продуктов, поиск найдёт любой за секунду' },
+    { icon: PackageCheck, t: 'Мы соберём вручную', s: 'Сборщик проверит свежесть и сроки годности' },
+    { icon: Bike, t: 'Курьер привезёт', s: 'За 60 минут или в выбранный час, оплата Kaspi или картой' },
   ]
   return (
     <section id="delivery" className={cx(wrap, 'pt-14')}>
@@ -281,7 +271,7 @@ function Delivery() {
             {steps.map((s, i) => (
               <li key={s.t} className="relative rounded-[24px] bg-[#F6F5EF] p-5">
                 <span className="absolute right-4 top-4 font-display text-sm font-semibold text-muted">{i + 1}</span>
-                <img src={imgSrc(s.img)} alt="" className="h-14 w-14" />
+                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-basil text-lime"><s.icon size={26} /></span>
                 <p className="mt-4 font-semibold">{s.t}</p>
                 <p className="mt-1 text-[14px] leading-snug text-muted">{s.s}</p>
               </li>
@@ -304,9 +294,9 @@ function Subscribe() {
       <div className="relative overflow-hidden rounded-[32px] bg-lime px-6 py-10 sm:px-12 sm:py-14">
         <div aria-hidden className="absolute inset-y-0 right-0 hidden w-[44%] md:block">
           <div className="absolute right-[-60px] top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-[#BFE65A]" />
-          <img src={imgSrc('1f951')} alt="" className="absolute right-[34%] top-[10%] w-32 -rotate-12 animate-float drop-shadow-[0_20px_20px_rgba(15,61,39,.25)]" />
-          <img src={imgSrc('1f36f')} alt="" className="absolute right-[8%] top-[18%] w-36 rotate-6 animate-float drop-shadow-[0_20px_20px_rgba(15,61,39,.25)] [animation-delay:-2s]" />
-          <img src={imgSrc('1f353')} alt="" className="absolute bottom-[8%] right-[24%] w-28 animate-float drop-shadow-[0_20px_20px_rgba(15,61,39,.25)] [animation-delay:-4s]" />
+          <img src={PHOTOS.p14} alt="" className="absolute right-[36%] top-[12%] h-32 w-32 -rotate-6 rounded-3xl object-cover shadow-lift" />
+          <img src={PHOTOS.s7} alt="" className="absolute right-[8%] top-[14%] h-36 w-36 rotate-3 rounded-3xl object-cover shadow-lift" />
+          <img src={PHOTOS.p27} alt="" className="absolute bottom-[10%] right-[22%] h-28 w-28 rotate-6 rounded-3xl object-cover shadow-lift" />
         </div>
         <div className="relative max-w-xl">
           <h2 className="font-display text-[26px] font-semibold leading-tight text-basil-deep sm:text-[34px]">Скидки приходят по средам</h2>

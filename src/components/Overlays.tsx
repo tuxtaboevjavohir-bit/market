@@ -237,7 +237,7 @@ export function Toasts() {
     <div className="pointer-events-none fixed inset-x-0 bottom-[92px] z-[80] flex flex-col items-center gap-2 px-4 md:bottom-6 md:left-auto md:right-6 md:items-end" aria-live="polite">
       {toasts.map((t) => (
         <div key={t.id} className={cx('pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl py-2.5 pl-3 pr-2 text-[15px] shadow-lift animate-rise', t.tone === 'err' ? 'bg-tomato text-white' : 'bg-ink text-white')}>
-          {t.img ? <img src={imgSrc(t.img)} alt="" className="h-8 w-8" /> : <Check size={18} className="ml-1 text-lime" />}
+          {t.img ? <img src={imgSrc(t.img)} alt="" className="h-8 w-8 rounded-lg object-cover" /> : <Check size={18} className="ml-1 text-lime" />}
           <span className="min-w-0 flex-1 truncate">{t.text}</span>
           {t.action && <button onClick={() => { t.action!.run(); dismiss(t.id) }} className="rounded-full px-3 py-1.5 font-semibold text-lime hover:bg-white/10">{t.action.label}</button>}
         </div>

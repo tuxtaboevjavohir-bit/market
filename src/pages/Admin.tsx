@@ -2,7 +2,7 @@ import { Fragment, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, BarChart3, ImagePlus, LayoutGrid, Package, Pencil, Percent, Plus, RotateCcw, Search, ShoppingCart, Trash2, Users } from 'lucide-react'
 import { STATUS, type Order, type OrderStatus, useShop, useUI } from '../store'
 import type { CategoryId, Product } from '../data/catalog'
-import { cx, fileToImage, fmtDate, imgSrc, norm, pct, plural, tenge, uid } from '../lib/util'
+import { cx, fileToImage, fmtDate, imgSrc, norm, pct, picSrc, plural, tenge, uid } from '../lib/util'
 import { Button, Field, Modal, inputCls } from '../components/ui'
 
 const TABS = [
@@ -93,7 +93,7 @@ function Overview({ setTab }: { setTab: (t: Tab) => void }) {
           <ul className="mt-4 space-y-3">
             {top.map((t) => (
               <li key={t.name} className="flex items-center gap-3">
-                <img src={imgSrc(t.img)} alt="" className="h-8 w-8" />
+                <img src={picSrc(t.img)} alt="" className="h-8 w-8 rounded-lg object-cover" />
                 <div className="min-w-0 flex-1">
                   <div className="flex justify-between gap-2 text-[14px]"><span className="truncate">{t.name}</span><b className="tabular-nums">{tenge(t.sum)}</b></div>
                   <div className="mt-1 h-1.5 rounded-full bg-[#EFEEE7]"><div className="h-full rounded-full bg-basil" style={{ width: `${(t.sum / topMax) * 100}%` }} /></div>
@@ -140,7 +140,7 @@ function OrdersTable({ orders }: { orders: Order[] }) {
               </tr>
               {open === o.id && (
                 <tr className="border-b border-line bg-[#FAFAF6]"><td colSpan={5} className="p-4">
-                  <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">{o.lines.map((l) => <li key={l.id} className="flex items-center gap-2"><img src={imgSrc(l.img)} alt="" className="h-6 w-6" />{l.name} × {l.qty}<span className="ml-auto tabular-nums">{tenge(l.qty * l.price)}</span></li>)}</ul>
+                  <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">{o.lines.map((l) => <li key={l.id} className="flex items-center gap-2"><img src={picSrc(l.img)} alt="" className="h-6 w-6 rounded object-cover" />{l.name} × {l.qty}<span className="ml-auto tabular-nums">{tenge(l.qty * l.price)}</span></li>)}</ul>
                   {o.customer.comment && <p className="mt-2 text-muted">Комментарий: {o.customer.comment}</p>}
                 </td></tr>
               )}
@@ -201,7 +201,7 @@ function ProductEditor({ initial, onClose }: { initial: Product | null; onClose:
       <h2 className="font-display text-xl font-semibold">{isNew ? 'Новый товар' : 'Редактирование товара'}</h2>
       <div className="mt-6 flex items-center gap-4">
         <div className="grid h-24 w-24 shrink-0 place-items-center rounded-2xl" style={{ background: categories.find((c) => c.id === p.cat)?.tint }}>
-          <img src={imgSrc(p.img)} alt="" className="h-16 w-16 object-contain" />
+          <img src={p.photo || imgSrc(p.img)} alt="" className={p.photo ? "h-24 w-24 rounded-2xl object-cover" : "h-16 w-16 object-contain"} />
         </div>
         <div>
           <input ref={file} type="file" accept="image/*" className="hidden" onChange={async (e) => {
@@ -273,7 +273,7 @@ function Products() {
         <ul className="divide-y divide-line">
           {list.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-3 p-2 sm:flex-nowrap">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl" style={{ background: categories.find((c) => c.id === p.cat)?.tint }}><img src={imgSrc(p.img)} alt="" className="h-8 w-8 object-contain" /></span>
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl" style={{ background: categories.find((c) => c.id === p.cat)?.tint }}><img src={p.photo || imgSrc(p.img)} alt="" className={p.photo ? "h-12 w-12 rounded-xl object-cover" : "h-8 w-8 object-contain"} /></span>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{p.name}</p>
                 <p className="text-[13px] text-muted">{categories.find((c) => c.id === p.cat)?.short} • {p.unit} • {p.brand || 'без бренда'}</p>
@@ -360,7 +360,7 @@ function Categories() {
         {categories.map((c) => (
           <div key={c.id} className="flex items-center gap-3 rounded-[22px] bg-white p-4 shadow-card">
             <label className="relative grid h-14 w-14 shrink-0 cursor-pointer place-items-center rounded-2xl" style={{ background: c.tint }} title="Цвет плитки">
-              <img src={imgSrc(c.img)} alt="" className="h-9 w-9" />
+              <img src={picSrc(c.img)} alt="" className="h-14 w-14 rounded-2xl object-cover" />
               <input type="color" value={c.tint} aria-label={`Цвет категории ${c.name}`} onChange={(e) => update({ ...c, tint: e.target.value })} className="absolute inset-0 cursor-pointer opacity-0" />
             </label>
             <div className="min-w-0 flex-1">
@@ -420,7 +420,7 @@ function Discounts() {
       <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {active.map((p) => (
           <div key={p.id} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-card">
-            <img src={imgSrc(p.img)} alt="" className="h-9 w-9 object-contain" />
+            <img src={p.photo || imgSrc(p.img)} alt="" className="h-9 w-9 rounded-lg object-cover" />
             <span className="min-w-0 flex-1 truncate text-[14px]">{p.name}</span>
             <span className="rounded-full bg-tomato px-2 py-0.5 text-[12px] font-bold text-white">−{pct(p.price, p.oldPrice)}%</span>
           </div>

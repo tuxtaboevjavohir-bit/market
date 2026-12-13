@@ -15,7 +15,7 @@ export function useAddToCart() {
     add(p.id, n)
     flyToCart(from ?? null)
     setTimeout(pulse, 600)
-    toast({ text: `${p.name} в корзине`, img: p.img, action: { label: 'Открыть', run: () => setCart(true) } })
+    toast({ text: `${p.name} в корзине`, img: p.photo ?? p.img, action: { label: 'Открыть', run: () => setCart(true) } })
   }
 }
 
@@ -24,7 +24,7 @@ export function useFavToggle() {
   const toast = useUI((s) => s.toast)
   return (p: Product) => {
     const on = toggle(p.id)
-    toast({ text: on ? 'Добавлено в избранное' : 'Убрано из избранного', img: p.img })
+    toast({ text: on ? 'Добавлено в избранное' : 'Убрано из избранного', img: p.photo ?? p.img })
   }
 }
 

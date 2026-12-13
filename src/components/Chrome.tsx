@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Heart, Home, LayoutGrid, MapPin, Search as SearchIcon, ShoppingBag, Truck, User, X } from 'lucide-react'
 import { FREE_DELIVERY_FROM, useCartTotals, useFav, useShop, useUI, useUser } from '../store'
 import { useFilters, type Route } from '../lib/router'
-import { cx, imgSrc, tenge } from '../lib/util'
+import { cx, picSrc, tenge } from '../lib/util'
 import { Logo } from './ui'
 import { Search } from './Search'
 
@@ -33,9 +33,7 @@ function CatalogMenu({ onClose }: { onClose: () => void }) {
       <div className="mx-auto grid max-w-[1320px] grid-cols-5 gap-3 px-6 py-6">
         {categories.map((c) => (
           <a key={c.id} href={`#catalog-${c.id}`} onClick={() => { reset(); onClose() }} className="group flex items-center gap-3 rounded-2xl p-3 transition hover:bg-white hover:shadow-card">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl transition group-hover:scale-105" style={{ background: c.tint }}>
-              <img src={imgSrc(c.img)} alt="" className="h-9 w-9" />
-            </span>
+            <img src={picSrc(c.img)} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover transition group-hover:scale-105" />
             <span>
               <span className="block text-[15px] font-semibold leading-tight text-ink">{c.name}</span>
               <span className="text-[13px] text-muted">{products.filter((p) => p.cat === c.id).length} товаров</span>
