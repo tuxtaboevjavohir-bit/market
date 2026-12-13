@@ -95,7 +95,7 @@ export const useShop = create<ShopState>()(
       setStatus: (id, status) => set((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, status } : o)) })),
       resetDemo: () => set({ products: SEED_PRODUCTS, categories: CATEGORIES, orders: demoOrders() }),
     }),
-    { name: 'sochno-shop-v2', storage },
+    { name: 'sochno-shop-v3', storage },
   ),
 )
 
