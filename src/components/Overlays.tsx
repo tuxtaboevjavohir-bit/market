@@ -3,7 +3,7 @@ import { Check, Heart, Leaf, Plus, ShieldCheck, Tag, Trash2, Truck, X } from 'lu
 import { FREE_DELIVERY_FROM, useCart, useCartTotals, useFav, useShop, useUI } from '../store'
 import { go } from '../lib/router'
 import { cx, imgSrc, pct, plural, tenge } from '../lib/util'
-import { Button, Empty, Modal, Price, ProductImg, Stars, Stepper } from './ui'
+import { Button, Empty, Modal, Photo, Price, ProductImg, Stars, Stepper } from './ui'
 import { useAddToCart, useFavToggle } from './ProductCard'
 
 /* ─────────── Прогресс до бесплатной доставки ─────────── */
@@ -86,8 +86,8 @@ export function CartDrawer() {
               <ul className="divide-y divide-line rounded-3xl bg-white px-4 shadow-card">
                 {lines.map(({ p, qty }) => (
                   <li key={p.id} className="flex gap-3 py-4 animate-rise">
-                    <button onClick={() => useUI.getState().quick(p.id)} className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-2xl bg-[#F4F3EC]">
-                      <img src={imgSrc(p.img)} alt="" className="h-12 w-12" />
+                    <button onClick={() => useUI.getState().quick(p.id)} className="grid h-[72px] w-[72px] shrink-0 place-items-center overflow-hidden rounded-2xl bg-[#F4F3EC]">
+                      <Photo p={p} className={p.photo ? 'h-full w-full' : 'h-12 w-12'} />
                     </button>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
@@ -113,7 +113,7 @@ export function CartDrawer() {
                   <div className="no-bar -mx-5 flex gap-3 overflow-x-auto px-5 pb-1">
                     {upsell.map((p) => (
                       <div key={p.id} className="w-[132px] shrink-0 rounded-2xl bg-white p-2 shadow-card">
-                        <div className="grid h-20 place-items-center rounded-xl bg-[#F4F3EC]"><img src={imgSrc(p.img)} alt="" className="h-12 w-12" /></div>
+                        <div className="grid h-20 place-items-center overflow-hidden rounded-xl bg-[#F4F3EC]"><Photo p={p} className={p.photo ? 'h-full w-full' : 'h-12 w-12'} /></div>
                         <p className="mt-2 line-clamp-1 text-[13px]">{p.name}</p>
                         <div className="mt-1 flex items-center justify-between">
                           <span className="text-[14px] font-bold tabular-nums">{tenge(p.price)}</span>
@@ -179,7 +179,9 @@ export function QuickView() {
     <Modal open={!!p} onClose={close} wide label={p.name}>
       <div className="grid md:grid-cols-2">
         <div className="relative grid aspect-[4/3] place-items-center md:aspect-auto md:min-h-[460px] md:rounded-l-[28px]" style={{ background: c?.tint }}>
-          <div ref={imgRef} className="h-[58%] w-[58%] animate-rise"><ProductImg img={p.img} alt={p.name} className="h-full w-full" /></div>
+          {p.photo
+            ? <div ref={imgRef} className="absolute inset-0 overflow-hidden md:rounded-l-[28px]"><Photo p={p} alt={p.name} className="h-full w-full" /></div>
+            : <div ref={imgRef} className="h-[58%] w-[58%] animate-rise"><ProductImg img={p.img} alt={p.name} className="h-full w-full" /></div>}
           {off > 0 && <span className="absolute left-4 top-4 rounded-full bg-tomato px-3 py-1.5 text-sm font-bold text-white">−{off}%</span>}
         </div>
         <div className="flex flex-col p-6 md:p-8">
@@ -213,7 +215,7 @@ export function QuickView() {
               <div className="grid grid-cols-4 gap-2">
                 {related.map((r) => (
                   <button key={r.id} onClick={() => quick(r.id)} className="rounded-2xl bg-white p-2 text-left shadow-card transition hover:-translate-y-0.5">
-                    <div className="grid aspect-square place-items-center rounded-xl" style={{ background: c?.tint }}><img src={imgSrc(r.img)} alt="" className="h-3/5 w-3/5" /></div>
+                    <div className="grid aspect-square place-items-center overflow-hidden rounded-xl" style={{ background: c?.tint }}><Photo p={r} className={r.photo ? 'h-full w-full' : 'h-3/5 w-3/5'} /></div>
                     <p className="mt-1.5 line-clamp-1 text-[12px]">{r.name}</p>
                     <p className="text-[13px] font-bold tabular-nums">{tenge(r.price)}</p>
                   </button>

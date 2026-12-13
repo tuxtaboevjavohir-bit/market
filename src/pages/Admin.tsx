@@ -226,6 +226,7 @@ function ProductEditor({ initial, onClose }: { initial: Product | null; onClose:
         <Field label="Цена до скидки, ₸" error={errs.oldPrice} hint={p.oldPrice && p.oldPrice > p.price ? `Скидка ${pct(p.price, p.oldPrice)}%` : 'Оставьте пустым, если скидки нет'}>
           <input type="number" inputMode="numeric" value={p.oldPrice ?? ''} onChange={(e) => set('oldPrice', e.target.value ? +e.target.value : undefined)} className={inputCls(errs.oldPrice)} />
         </Field>
+        <div className="sm:col-span-2"><Field label="Ссылка на фото" hint="Прямая ссылка на картинку, например с pexels.com. Если пусто, показывается иллюстрация."><input value={p.photo ?? ''} onChange={(e) => set('photo', e.target.value.trim() || undefined)} placeholder="https://images.pexels.com/photos/…" className={inputCls()} /></Field></div>
         <Field label="Вес или объём"><input value={p.unit} onChange={(e) => set('unit', e.target.value)} className={inputCls()} placeholder="500 г" /></Field>
         <Field label="Остаток на складе, шт."><input type="number" inputMode="numeric" value={p.stock} onChange={(e) => set('stock', Math.max(0, +e.target.value))} className={inputCls()} /></Field>
         <div className="sm:col-span-2"><Field label="Описание"><textarea rows={3} value={p.desc} onChange={(e) => set('desc', e.target.value)} className={cx(inputCls(), 'h-auto py-3')} /></Field></div>

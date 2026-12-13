@@ -4,7 +4,7 @@ import type { Product } from '../data/catalog'
 import { useCart, useFav, useShop, useUI } from '../store'
 import { flyToCart } from '../lib/fly'
 import { cx, pct } from '../lib/util'
-import { Price, ProductImg, Stars, Stepper } from './ui'
+import { Photo, Price, ProductImg, Stars, Stepper } from './ui'
 
 /** Общая логика добавления в корзину: анимация, счётчик, уведомление. */
 export function useAddToCart() {
@@ -44,9 +44,15 @@ export function ProductCard({ p, className }: { p: Product; className?: string }
     <article className={cx('group relative flex flex-col rounded-[24px] bg-white p-2 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift', className)}>
       <div className="relative aspect-square overflow-hidden rounded-[18px]" style={{ background: tint }}>
         <button onClick={() => quick(p.id)} className="absolute inset-0 grid place-items-center" aria-label={`Подробнее: ${p.name}`}>
-          <div ref={imgRef} className="h-[62%] w-[62%] transition duration-500 ease-out group-hover:scale-110 group-hover:-rotate-3">
-            <ProductImg img={p.img} alt={p.name} className={cx('h-full w-full', out && 'grayscale opacity-60')} />
-          </div>
+          {p.photo ? (
+            <div ref={imgRef} className="h-full w-full transition duration-500 ease-out group-hover:scale-105">
+              <Photo p={p} alt={p.name} className={cx('h-full w-full', out && 'grayscale opacity-60')} />
+            </div>
+          ) : (
+            <div ref={imgRef} className="h-[62%] w-[62%] transition duration-500 ease-out group-hover:scale-110 group-hover:-rotate-3">
+              <ProductImg img={p.img} alt={p.name} className={cx('h-full w-full', out && 'grayscale opacity-60')} />
+            </div>
+          )}
         </button>
         <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
           {off > 0 && <span className="rounded-full bg-tomato px-2.5 py-1 text-[13px] font-bold leading-none text-white">−{off}%</span>}

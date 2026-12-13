@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode, type ButtonHTMLAttributes } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type ButtonHTMLAttributes } from 'react'
 import { Minus, Plus, Star, X } from 'lucide-react'
 import { cx, imgSrc, tenge } from '../lib/util'
 
@@ -78,6 +78,13 @@ export function Stars({ value, count }: { value: number; count?: number }) {
 /* ─── Картинка продукта ─── */
 export function ProductImg({ img, alt, className }: { img: string; alt: string; className?: string }) {
   return <img src={imgSrc(img)} alt={alt} draggable={false} className={cx('object-contain drop-shadow-[0_14px_16px_rgba(19,38,28,.18)]', className)} />
+}
+
+/* ─── Фото товара: настоящее, если есть, иначе иллюстрация ─── */
+export function Photo({ p, alt = '', className }: { p: { img: string; photo?: string }; alt?: string; className?: string }) {
+  const [bad, setBad] = useState(false)
+  if (p.photo && !bad) return <img src={p.photo} alt={alt} loading="lazy" draggable={false} onError={() => setBad(true)} className={cx('object-cover', className)} />
+  return <img src={imgSrc(p.img)} alt={alt} draggable={false} className={cx('object-contain', className)} />
 }
 
 /* ─── Модальное окно (по центру на десктопе, шторка снизу на телефоне) ─── */

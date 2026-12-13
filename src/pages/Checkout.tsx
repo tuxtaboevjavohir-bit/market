@@ -3,8 +3,8 @@ import { Banknote, CreditCard, Loader2, Lock, MapPin, Smartphone, Zap } from 'lu
 import { type Order, useCart, useCartTotals, useShop, useUI, useUser } from '../store'
 import { submitOrder } from '../lib/api'
 import { go } from '../lib/router'
-import { cx, imgSrc, tenge } from '../lib/util'
-import { Button, Empty, Field, inputCls } from '../components/ui'
+import { cx, tenge } from '../lib/util'
+import { Button, Empty, Field, Photo, inputCls } from '../components/ui'
 import { FreeDeliveryBar } from '../components/Overlays'
 
 /** Слоты доставки: ближайшие на сегодня и весь завтрашний день. */
@@ -163,7 +163,7 @@ export default function Checkout() {
             <ul className="no-bar mt-3 max-h-[240px] space-y-3 overflow-y-auto">
               {totals.lines.map(({ p, qty }) => (
                 <li key={p.id} className="flex items-center gap-3">
-                  <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#F4F3EC]"><img src={imgSrc(p.img)} alt="" className="h-8 w-8" /><span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] font-bold text-white">{qty}</span></span>
+                  <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#F4F3EC]"><Photo p={p} className={p.photo ? 'h-full w-full rounded-xl' : 'h-8 w-8'} /><span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] font-bold text-white">{qty}</span></span>
                   <span className="min-w-0 flex-1 truncate text-[14px]">{p.name}</span>
                   <span className="text-[14px] font-semibold tabular-nums">{tenge(p.price * qty)}</span>
                 </li>

@@ -18,6 +18,7 @@ export interface Product {
   name: string
   cat: CategoryId
   img: string            // код изображения или data:URL (загружено в админке)
+  photo?: string         // ссылка на настоящее фото (src/data/photos.ts)
   price: number          // ₸
   oldPrice?: number      // ₸, если есть скидка
   unit: string           // вес / объём
@@ -30,6 +31,8 @@ export interface Product {
   desc: string
   stock: number
 }
+
+import { PHOTOS } from './photos'
 
 export const CATEGORIES: Category[] = [
   { id: 'produce', name: 'Овощи и фрукты', short: 'Овощи, фрукты', img: '1f96c', tint: '#E4F2D5', deep: '#3E7A2A' },
@@ -166,7 +169,7 @@ const daysAgo = (n: number) => {
 
 export const SEED_PRODUCTS: Product[] = ROWS.map(
   ([id, name, cat, img, price, old, unit, brand, rating, reviews, sold, ago, tags, desc], i) => ({
-    id, name, cat, img, price, oldPrice: old || undefined, unit, brand, rating, reviews, sold,
+    id, name, cat, img, photo: PHOTOS[id], price, oldPrice: old || undefined, unit, brand, rating, reviews, sold,
     added: daysAgo(ago), tags: tags ? tags.split(',') : [], desc, stock: 20 + ((i * 37) % 180),
   }),
 )

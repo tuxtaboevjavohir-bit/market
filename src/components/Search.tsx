@@ -4,6 +4,7 @@ import { useCart, useShop, useUI } from '../store'
 import { go, useFilters } from '../lib/router'
 import { cx, imgSrc, norm, safeStorage, tenge } from '../lib/util'
 import { useAddToCart } from './ProductCard'
+import { Photo } from './ui'
 
 const POPULAR = ['клубника', 'молоко', 'авокадо', 'круассан', 'пельмени', 'мёд']
 
@@ -123,7 +124,7 @@ export function Search({ className, autoFocus }: { className?: string; autoFocus
           {hits.map((p, i) => (
             <div key={p.id} role="option" aria-selected={i === hi} className={cx('flex items-center gap-3 rounded-2xl p-2', i === hi ? 'bg-basil-soft' : 'hover:bg-[#F6F5EF]')}>
               <button onClick={() => { openQuick(p.id); setOpen(false) }} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#F4F3EC]"><img src={imgSrc(p.img)} alt="" className="h-8 w-8" /></span>
+                <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#F4F3EC]"><Photo p={p} className={p.photo ? 'h-full w-full' : 'h-8 w-8'} /></span>
                 <span className="min-w-0">
                   <span className="line-clamp-2 block text-[15px] leading-snug text-ink">{p.name}</span>
                   <span className="text-[13px] text-muted">{p.unit}</span>
