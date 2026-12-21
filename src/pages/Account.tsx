@@ -27,7 +27,7 @@ export function StatusTrack({ status }: { status: Order['status'] }) {
 
 /* ─────────── Подтверждение заказа ─────────── */
 export function OrderDone({ id }: { id: string }) {
-  const order = useShop((s) => s.orders.find((o) => o.id === id))
+  const order = useShop((s) => s.myOrders.find((o) => o.id === id))
   if (!order) return <Empty img="1f4e6" title="Заказ не найден" text="Возможно, ссылка устарела. Все ваши заказы — в личном кабинете." action={<a href="#account"><Button>Мои заказы</Button></a>} />
   return (
     <div className="mx-auto max-w-2xl px-4 pt-10 sm:px-6">
@@ -154,7 +154,7 @@ function OrderRow({ o }: { o: Order }) {
 
 export default function Account() {
   const { profile, update, signOut } = useUser()
-  const orders = useShop((s) => s.orders).filter((o) => o.mine)
+  const orders = useShop((s) => s.myOrders)
   const toast = useUI((s) => s.toast)
   const [tab, setTab] = useState<'orders' | 'profile'>('orders')
   const [draft, setDraft] = useState(profile)
@@ -210,7 +210,7 @@ export default function Account() {
 }
 
 function FrequentlyBought() {
-  const orders = useShop((s) => s.orders).filter((o) => o.mine)
+  const orders = useShop((s) => s.myOrders)
   const products = useShop((s) => s.products)
   const count: Record<string, number> = {}
   orders.forEach((o) => o.lines.forEach((l) => (count[l.id] = (count[l.id] ?? 0) + l.qty)))

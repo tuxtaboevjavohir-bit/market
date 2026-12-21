@@ -1,9 +1,14 @@
-import { Fragment, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, BarChart3, ImagePlus, LayoutGrid, Package, Pencil, Percent, Plus, RotateCcw, Search, ShoppingCart, Trash2, Users } from 'lucide-react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, BarChart3, ImagePlus, LayoutGrid, Lock, LogOut, Package, Pencil, Percent, Plus, RefreshCw, RotateCcw, Search, Send, ShoppingCart, Trash2, Users } from 'lucide-react'
 import { STATUS, type Order, type OrderStatus, useShop, useUI } from '../store'
 import { inCat, type CategoryId, type Product } from '../data/catalog'
 import { cx, fileToImage, fmtDate, imgSrc, norm, pct, picSrc, plural, tenge, uid } from '../lib/util'
 import { Button, Field, Modal, inputCls } from '../components/ui'
+import { api, auth, online } from '../lib/api'
+import { Logo } from '../components/ui'
+
+/** Выполнить действие админки и показать ошибку, если сервер её вернул. */
+const fail = (e: unknown) => useUI.getState().toast({ text: (e as Error).message || 'Не удалось сохранить', tone: 'err' })
 
 const TABS = [
   { k: 'overview', label: 'Обзор', icon: BarChart3 },
@@ -56,7 +61,7 @@ function Overview({ setTab }: { setTab: (t: Tab) => void }) {
     return Object.values(m).sort((a, b) => b.sum - a.sum).slice(0, 6)
   }, [orders])
   const topMax = top[0]?.sum ?? 1
-  const lowStock = products.filter((p) => p.stock < 30).length
+  const lowStock = products.filter((p) => p.stock < 5).length
   const fresh = orders.filter((o) => o.status === 'new').length
 
   return (
@@ -107,7 +112,6 @@ function Overview({ setTab }: { setTab: (t: Tab) => void }) {
         <div className="flex items-center justify-between"><h2 className="font-semibold">Последние заказы</h2><button onClick={() => setTab('orders')} className="text-sm font-semibold text-basil hover:underline">Все заказы</button></div>
         <OrdersTable orders={orders.slice(0, 6)} />
       </div>
-      <p className="text-[13px] text-muted">Статистика считается по демо-заказам. После подключения API здесь будут реальные данные.</p>
     </div>
   )
 }
@@ -132,7 +136,7 @@ function OrdersTable({ orders }: { orders: Order[] }) {
                 <td data-l="Доставка" className="py-3 pr-3">{o.slot}<div className="text-[12px] text-muted">{o.customer.address}</div></td>
                 <td data-l="Сумма" className="py-3 pr-3 text-right font-semibold tabular-nums">{tenge(o.total)}</td>
                 <td data-l="Статус" className="py-3">
-                  <select value={o.status} aria-label={`Статус заказа ${o.id}`} onChange={(e) => { setStatus(o.id, e.target.value as OrderStatus); toast({ text: `№${o.id}: ${STATUS[e.target.value as OrderStatus].label}` }) }}
+                  <select value={o.status} aria-label={`Статус заказа ${o.id}`} onChange={(e) => { const st = e.target.value as OrderStatus; setStatus(o.id, st).then(() => toast({ text: `№${o.id}: ${STATUS[st].label}` }), fail) }}
                     className={cx('h-9 rounded-full border-0 px-3 text-[13px] font-semibold outline-none focus:ring-2 focus:ring-basil', STATUS[o.status].tone)}>
                     {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                   </select>
@@ -141,7 +145,8 @@ function OrdersTable({ orders }: { orders: Order[] }) {
               {open === o.id && (
                 <tr className="border-b border-line bg-[#FAFAF6]"><td colSpan={5} className="p-4">
                   <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">{o.lines.map((l) => <li key={l.id} className="flex items-center gap-2"><img src={picSrc(l.id) || picSrc(l.img)} alt="" className="h-6 w-6 rounded object-cover" />{l.name} × {l.qty}<span className="ml-auto tabular-nums">{tenge(l.qty * l.price)}</span></li>)}</ul>
-                  {o.customer.comment && <p className="mt-2 text-muted">Комментарий: {o.customer.comment}</p>}
+                  <p className="mt-2 text-muted">Адрес: {o.customer.address}{o.customer.apt ? `, кв. ${o.customer.apt}` : ''} • Оплата: {{ kaspi: 'Kaspi', card: 'картой курьеру', cash: 'наличными' }[o.payment]}{o.discount ? ` • Скидка ${tenge(o.discount)}` : ''} • Доставка {o.delivery ? tenge(o.delivery) : 'бесплатно'}</p>
+                  {o.customer.comment && <p className="mt-1 text-muted">Комментарий: {o.customer.comment}</p>}
                 </td></tr>
               )}
             </Fragment>
@@ -154,18 +159,23 @@ function OrdersTable({ orders }: { orders: Order[] }) {
 
 function Orders() {
   const orders = useShop((s) => s.orders)
+  const loadOrders = useShop((s) => s.loadOrders)
+  const [busy, setBusy] = useState(false)
   const [f, setF] = useState<OrderStatus | 'all'>('all')
   const list = f === 'all' ? orders : orders.filter((o) => o.status === f)
   return (
     <div>
-      <h1 className="font-display text-[28px] font-semibold">Заказы</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-[28px] font-semibold">Заказы</h1>
+        <Button variant="ghost" size="sm" disabled={busy} onClick={() => { setBusy(true); loadOrders().catch(fail).finally(() => setBusy(false)) }}><RefreshCw size={16} className={busy ? 'animate-spin' : ''} /> Обновить</Button>
+      </div>
       <div className="no-bar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4">
         {(['all', ...Object.keys(STATUS)] as const).map((k) => {
           const n = k === 'all' ? orders.length : orders.filter((o) => o.status === k).length
           return <button key={k} onClick={() => setF(k as OrderStatus | 'all')} className={cx('shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold', f === k ? 'bg-ink text-white' : 'bg-white shadow-card')}>{k === 'all' ? 'Все' : STATUS[k as OrderStatus].label} <span className="opacity-60">{n}</span></button>
         })}
       </div>
-      <div className="mt-4 rounded-[24px] bg-white p-4 shadow-card sm:p-6"><OrdersTable orders={list} /></div>
+      <div className="mt-4 rounded-[24px] bg-white p-4 shadow-card sm:p-6">{list.length ? <OrdersTable orders={list} /> : <p className="p-6 text-center text-muted">{orders.length ? 'В этом статусе заказов нет.' : 'Заказов пока нет. Новые появятся здесь и придут в Telegram.'}</p>}</div>
     </div>
   )
 }
@@ -184,16 +194,20 @@ function ProductEditor({ initial, onClose }: { initial: Product | null; onClose:
   const isNew = !initial?.id
   const set = <K extends keyof Product>(k: K, v: Product[K]) => setP({ ...p, [k]: v })
 
-  const save = () => {
+  const [busy, setBusy] = useState(false)
+  const save = async () => {
     const e: Record<string, string> = {}
     if (p.name.trim().length < 2) e.name = 'Введите название'
     if (!(p.price > 0)) e.price = 'Цена должна быть больше нуля'
     if (p.oldPrice && p.oldPrice <= p.price) e.oldPrice = 'Старая цена должна быть выше новой'
     setErrs(e)
     if (Object.keys(e).length) return
-    upsert({ ...p, name: p.name.trim(), id: p.id || uid('n'), added: p.added || new Date().toISOString(), oldPrice: p.oldPrice || undefined })
-    toast({ text: isNew ? 'Товар добавлен в каталог' : 'Изменения сохранены', img: p.img })
-    onClose()
+    setBusy(true)
+    try {
+      await upsert({ ...p, name: p.name.trim(), id: p.id || uid('n'), added: p.added || new Date().toISOString(), oldPrice: p.oldPrice || undefined })
+      toast({ text: isNew ? 'Товар добавлен в каталог' : 'Изменения сохранены' })
+      onClose()
+    } catch (err) { fail(err) } finally { setBusy(false) }
   }
 
   return (
@@ -206,11 +220,11 @@ function ProductEditor({ initial, onClose }: { initial: Product | null; onClose:
         <div>
           <input ref={file} type="file" accept="image/*" className="hidden" onChange={async (e) => {
             const f = e.target.files?.[0]; if (!f) return
-            try { set('img', await fileToImage(f)); setImgErr('') } catch (err) { setImgErr((err as Error).message) }
+            try { const src = await fileToImage(f); setP((x) => ({ ...x, img: src, photo: src })); setImgErr('') } catch (err) { setImgErr((err as Error).message) }
             e.target.value = ''
           }} />
           <Button variant="ghost" size="sm" onClick={() => file.current?.click()}><ImagePlus size={16} /> Загрузить фото</Button>
-          <p className="mt-1.5 text-[13px] text-muted">JPG, PNG или WebP. Лучше на прозрачном или светлом фоне.</p>
+          <p className="mt-1.5 text-[13px] text-muted">JPG, PNG или WebP. Лучше на белом фоне.</p>
           {imgErr && <p className="text-[13px] text-tomato">{imgErr}</p>}
         </div>
       </div>
@@ -226,9 +240,9 @@ function ProductEditor({ initial, onClose }: { initial: Product | null; onClose:
         <Field label="Цена до скидки, ₸" error={errs.oldPrice} hint={p.oldPrice && p.oldPrice > p.price ? `Скидка ${pct(p.price, p.oldPrice)}%` : 'Оставьте пустым, если скидки нет'}>
           <input type="number" inputMode="numeric" value={p.oldPrice ?? ''} onChange={(e) => set('oldPrice', e.target.value ? +e.target.value : undefined)} className={inputCls(errs.oldPrice)} />
         </Field>
-        <div className="sm:col-span-2"><Field label="Ссылка на фото" hint="Прямая ссылка на картинку, например с pexels.com. Если пусто, показывается иллюстрация."><input value={p.photo ?? ''} onChange={(e) => set('photo', e.target.value.trim() || undefined)} placeholder="https://images.pexels.com/photos/…" className={inputCls()} /></Field></div>
+        <div className="sm:col-span-2"><Field label="Ссылка на фото" hint="Можно не заполнять, если загрузили фото выше."><input value={p.photo?.startsWith('data:') ? '' : p.photo ?? ''} onChange={(e) => set('photo', e.target.value.trim() || undefined)} placeholder="https://images.pexels.com/photos/…" className={inputCls()} /></Field></div>
         <Field label="Вес или объём"><input value={p.unit} onChange={(e) => set('unit', e.target.value)} className={inputCls()} placeholder="500 г" /></Field>
-        <Field label="Остаток на складе, шт."><input type="number" inputMode="numeric" value={p.stock} onChange={(e) => set('stock', Math.max(0, +e.target.value))} className={inputCls()} /></Field>
+        <Field label="Остаток, шт." hint="0 — «нет в наличии», товар нельзя купить"><input type="number" inputMode="numeric" value={p.stock} onChange={(e) => set('stock', Math.max(0, +e.target.value))} className={inputCls()} /></Field>
         <div className="sm:col-span-2"><Field label="Описание"><textarea rows={3} value={p.desc} onChange={(e) => set('desc', e.target.value)} className={cx(inputCls(), 'h-auto py-3')} /></Field></div>
         <div className="flex flex-wrap gap-4 sm:col-span-2">
           {[['new', 'Метка «Новинка»'], ['kids', 'Подходит для детей']].map(([t, l]) => (
@@ -238,7 +252,7 @@ function ProductEditor({ initial, onClose }: { initial: Product | null; onClose:
       </div>
       <div className="mt-8 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>Отмена</Button>
-        <Button onClick={save}>{isNew ? 'Добавить товар' : 'Сохранить'}</Button>
+        <Button onClick={save} disabled={busy}>{busy ? 'Сохраняю…' : isNew ? 'Добавить товар' : 'Сохранить'}</Button>
       </div>
     </div>
   )
@@ -282,7 +296,7 @@ function Products() {
                 <p className={cx('font-semibold tabular-nums', p.oldPrice && 'text-tomato')}>{tenge(p.price)}</p>
                 {p.oldPrice && <p className="text-[12px] text-muted line-through tabular-nums">{tenge(p.oldPrice)}</p>}
               </div>
-              <span className={cx('w-20 text-right text-[13px] tabular-nums', p.stock < 30 ? 'font-semibold text-tomato' : 'text-muted')}>{p.stock} шт.</span>
+              <button onClick={() => upsert({ ...p, stock: p.stock > 0 ? 0 : 100 }).then(() => toast({ text: p.stock > 0 ? 'Отмечено: нет в наличии' : 'Снова в наличии' }), fail)} title="Нажмите, чтобы переключить" className={cx('w-28 shrink-0 rounded-full px-2 py-1 text-[12px] font-semibold', p.stock > 0 ? 'bg-basil-soft text-basil-deep' : 'bg-[#FDECE6] text-tomato')}>{p.stock > 0 ? 'В наличии' : 'Нет в наличии'}</button>
               <div className="ml-auto flex gap-1">
                 <button aria-label={`Изменить ${p.name}`} onClick={() => setEdit(p)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-[#F1F0E9]"><Pencil size={17} /></button>
                 <button aria-label={`Удалить ${p.name}`} onClick={() => setConfirm(p)} className="grid h-10 w-10 place-items-center rounded-full text-tomato hover:bg-[#FDECE6]"><Trash2 size={17} /></button>
@@ -303,7 +317,7 @@ function Products() {
             <p className="mt-2 text-muted">Товар исчезнет из каталога и корзин покупателей. Заказы, где он уже есть, сохранятся.</p>
             <div className="mt-6 flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setConfirm(null)}>Отмена</Button>
-              <Button variant="danger" onClick={() => { const p = confirm; del(p.id); setConfirm(null); toast({ text: 'Товар удалён', action: { label: 'Вернуть', run: () => upsert(p) } }) }}>Удалить</Button>
+              <Button variant="danger" onClick={() => { const p = confirm; setConfirm(null); del(p.id).then(() => toast({ text: 'Товар удалён', action: { label: 'Вернуть', run: () => { upsert(p).catch(fail) } } }), fail) }}>Удалить</Button>
             </div>
           </div>
         )}
@@ -361,10 +375,10 @@ function Categories() {
           <div key={c.id} className="flex items-center gap-3 rounded-[22px] bg-white p-4 shadow-card">
             <label className="relative grid h-14 w-14 shrink-0 cursor-pointer place-items-center rounded-2xl" style={{ background: c.tint }} title="Цвет плитки">
               <img src={picSrc(c.img)} alt="" className="h-14 w-14 rounded-2xl object-cover" />
-              <input type="color" value={c.tint} aria-label={`Цвет категории ${c.name}`} onChange={(e) => update({ ...c, tint: e.target.value })} className="absolute inset-0 cursor-pointer opacity-0" />
+              <input type="color" value={c.tint} aria-label={`Цвет категории ${c.name}`} onChange={(e) => update({ ...c, tint: e.target.value }).catch(fail)} className="absolute inset-0 cursor-pointer opacity-0" />
             </label>
             <div className="min-w-0 flex-1">
-              <input defaultValue={c.name} aria-label="Название категории" onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== c.name) { update({ ...c, name: v }); toast({ text: 'Категория переименована' }) } }} className="w-full rounded-lg bg-transparent px-1 py-1 font-semibold outline-none focus:bg-[#F6F5EF]" />
+              <input defaultValue={c.name} aria-label="Название категории" onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== c.name) { update({ ...c, name: v }).then(() => toast({ text: 'Категория переименована' }), fail) } }} className="w-full rounded-lg bg-transparent px-1 py-1 font-semibold outline-none focus:bg-[#F6F5EF]" />
               <p className="px-1 text-[13px] text-muted">{products.filter((p) => inCat(p, c.id)).length} товаров</p>
             </div>
             <a href={`#catalog-${c.id}`} className="text-sm font-semibold text-basil hover:underline">На сайте</a>
@@ -379,21 +393,21 @@ function Categories() {
 function Discounts() {
   const products = useShop((s) => s.products)
   const categories = useShop((s) => s.categories)
-  const upsert = useShop((s) => s.upsertProduct)
+  const upsertMany = useShop((s) => s.upsertMany)
   const toast = useUI((s) => s.toast)
-  const [cat, setCat] = useState<string>('produce')
+  const [cat, setCat] = useState<string>('powder')
   const [val, setVal] = useState(15)
   const target = products.filter((p) => cat === 'all' || inCat(p, cat))
   const apply = () => {
-    target.forEach((p) => {
+    const next = target.map((p) => {
       const base = p.oldPrice ?? p.price
-      upsert({ ...p, oldPrice: base, price: Math.round((base * (1 - val / 100)) / 10) * 10 })
+      return { ...p, oldPrice: base, price: Math.round((base * (1 - val / 100)) / 10) * 10 }
     })
-    toast({ text: `Скидка ${val}% на ${target.length} ${plural(target.length, 'товар', 'товара', 'товаров')}` })
+    upsertMany(next).then(() => toast({ text: `Скидка ${val}% на ${target.length} ${plural(target.length, 'товар', 'товара', 'товаров')}` }), fail)
   }
   const remove = () => {
-    target.forEach((p) => p.oldPrice && upsert({ ...p, price: p.oldPrice, oldPrice: undefined }))
-    toast({ text: 'Скидки сняты' })
+    const next = target.filter((p) => p.oldPrice).map((p) => ({ ...p, price: p.oldPrice!, oldPrice: undefined }))
+    upsertMany(next).then(() => toast({ text: 'Скидки сняты' }), fail)
   }
   const active = products.filter((p) => p.oldPrice)
   return (
@@ -430,13 +444,71 @@ function Discounts() {
   )
 }
 
+/* ─────────── Вход ─────────── */
+function Login({ onIn }: { onIn: () => void }) {
+  const [pw, setPw] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!pw) return setErr('Введите пароль')
+    setBusy(true); setErr('')
+    try { const { token } = await api.login(pw); auth.set(token); onIn() }
+    catch (e) { setErr((e as Error).message) }
+    finally { setBusy(false) }
+  }
+  return (
+    <div className="grid min-h-screen place-items-center bg-[#F3F2EC] px-4">
+      <form onSubmit={submit} className="w-full max-w-sm rounded-[28px] bg-white p-7 shadow-card">
+        <Logo />
+        <h1 className="mt-6 flex items-center gap-2 font-display text-xl font-semibold"><Lock size={19} /> Вход в управление</h1>
+        <p className="mt-1 text-[14px] text-muted">Только для владельца магазина.</p>
+        <div className="mt-5">
+          <Field label="Пароль" error={err}>
+            <input type="password" autoFocus autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} className={inputCls(err)} />
+          </Field>
+        </div>
+        <Button type="submit" disabled={busy} className="mt-5 w-full">{busy ? 'Проверяю…' : 'Войти'}</Button>
+        <a href="#home" className="mt-4 block text-center text-[14px] text-muted hover:text-ink">Вернуться на сайт</a>
+      </form>
+    </div>
+  )
+}
+
+function TelegramStatus() {
+  const [t, setT] = useState<{ enabled: boolean; chats: number; bot: string | null } | null>(null)
+  useEffect(() => { if (online) api.telegram().then(setT, () => {}) }, [])
+  if (!t) return null
+  return (
+    <div className="mt-4 rounded-xl bg-white/10 p-3 text-[13px] leading-snug text-white/80">
+      <p className="flex items-center gap-1.5 font-semibold text-white"><Send size={14} /> Telegram</p>
+      {!t.enabled ? <p className="mt-1">Бот не подключён.</p>
+        : t.chats ? <p className="mt-1">Заказы приходят в {t.chats} {plural(t.chats, 'чат', 'чата', 'чатов')}{t.bot ? ` от @${t.bot}` : ''}.</p>
+        : <p className="mt-1">Напишите боту {t.bot ? `@${t.bot}` : ''} пароль от админки — и заказы начнут приходить вам.</p>}
+    </div>
+  )
+}
+
 /* ─────────── Оболочка админки ─────────── */
 export default function Admin({ tab: initial }: { tab?: string }) {
   const [tab, setTab] = useState<Tab>((TABS.find((t) => t.k === initial)?.k ?? 'overview') as Tab)
-  const reset = useShop((s) => s.resetDemo)
-  const toast = useUI((s) => s.toast)
+  const loaded = useShop((s) => s.loaded)
+  const loadOrders = useShop((s) => s.loadOrders)
+  const [signed, setSigned] = useState(() => !!auth.get())
+  const [ready, setReady] = useState(false)
   const newCount = useShop((s) => s.orders.filter((o) => o.status === 'new').length)
   const pick = (t: Tab) => { setTab(t); history.replaceState(null, '', '#admin-' + t); window.scrollTo({ top: 0 }) }
+
+  useEffect(() => {
+    if (!loaded || (online && !signed)) return
+    loadOrders().then(() => setReady(true), (e) => { if (!auth.get()) setSigned(false); else { fail(e); setReady(true) } })
+    if (!online) return
+    const t = setInterval(() => { if (document.visibilityState === 'visible') loadOrders().catch(() => {}) }, 30000)
+    return () => clearInterval(t)
+  }, [loaded, signed, loadOrders])
+
+  if (!loaded) return <div className="grid min-h-screen place-items-center bg-[#F3F2EC] text-muted">Загрузка…</div>
+  if (online && !signed) return <Login onIn={() => setSigned(true)} />
 
   return (
     <div className="min-h-screen bg-[#F3F2EC]">
@@ -453,19 +525,24 @@ export default function Admin({ tab: initial }: { tab?: string }) {
                 {k === 'orders' && newCount > 0 && <span className="ml-auto rounded-full bg-tomato px-1.5 text-[12px] font-bold text-white">{newCount}</span>}
               </button>
             ))}
+            {online && <button onClick={() => { auth.set(null); setSigned(false) }} className="flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-white/60 hover:bg-white/10 lg:hidden"><LogOut size={18} /> Выйти</button>}
           </nav>
-          <div className="hidden px-5 pt-6 lg:block">
-            <button onClick={() => { reset(); toast({ text: 'Демо-данные восстановлены' }) }} className="text-[13px] text-white/60 underline-offset-2 hover:text-white hover:underline">Сбросить демо-данные</button>
-            <p className="mt-3 text-[12px] leading-relaxed text-white/45">В демо доступ открыт всем. В продакшене панель закрывается ролью администратора на сервере.</p>
+          <div className="hidden px-5 pt-4 lg:block">
+            {online ? <>
+              <TelegramStatus />
+              <button onClick={() => { auth.set(null); setSigned(false) }} className="mt-4 flex items-center gap-2 text-[13px] text-white/60 hover:text-white"><LogOut size={14} /> Выйти</button>
+            </> : <p className="text-[12px] leading-relaxed text-white/55">Сервер не подключён: правки и заказы видны только в этом браузере.</p>}
           </div>
         </aside>
         <main className="min-w-0 px-4 py-6 sm:px-8 sm:py-8">
-          {tab === 'overview' && <Overview setTab={pick} />}
-          {tab === 'products' && <Products />}
-          {tab === 'orders' && <Orders />}
-          {tab === 'customers' && <Customers />}
-          {tab === 'categories' && <Categories />}
-          {tab === 'discounts' && <Discounts />}
+          {!ready ? <p className="text-muted">Загружаю заказы…</p> : <>
+            {tab === 'overview' && <Overview setTab={pick} />}
+            {tab === 'products' && <Products />}
+            {tab === 'orders' && <Orders />}
+            {tab === 'customers' && <Customers />}
+            {tab === 'categories' && <Categories />}
+            {tab === 'discounts' && <Discounts />}
+          </>}
         </main>
       </div>
     </div>

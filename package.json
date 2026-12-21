@@ -1,21 +1,26 @@
 {
-  "name": "zelen-market",
+  "name": "gulmar",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm run build:server",
     "build:single": "tsc -b && vite build --mode single",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:server": "esbuild src/data/catalog.ts --bundle --format=esm --platform=node --outfile=server/catalog.gen.mjs --log-level=warning",
+    "start": "node server/index.mjs"
   },
   "dependencies": {
     "@fontsource/onest": "^5.3.2",
     "@fontsource/unbounded": "^5.3.1",
+    "express": "^4.22.3",
     "lucide-react": "^1.91.0",
+    "pg": "^8.23.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "zustand": "^4.5.7"
+    "zustand": "^4.5.7",
+    "esbuild": "^0.21.5"
   },
   "devDependencies": {
     "@types/react": "^18.3.32",
@@ -27,5 +32,8 @@
     "typescript": "^5.9.3",
     "vite": "^5.4.21",
     "vite-plugin-singlefile": "^2.3.4"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -576,9 +576,9 @@ const daysAgo = (n: number) => {
 }
 
 export const SEED_PRODUCTS: Product[] = ROWS.map(
-  ([id, name, cat, img, price, old, unit, brand, rating, reviews, sold, ago, tags, kind, desc], i) => ({
+  ([id, name, cat, img, price, old, unit, brand, rating, reviews, sold, ago, tags, kind, desc]) => ({
     id, name, cat, img, photo: `./photos/${id.slice(1)}.webp`, price, oldPrice: old || undefined, unit, brand, rating, reviews, sold,
-    added: daysAgo(ago), tags: tags ? tags.split(',') : [], kind: kind || undefined, desc, stock: 20 + ((i * 37) % 180),
+    added: daysAgo(ago), tags: tags ? tags.split(',') : [], kind: kind || undefined, desc, stock: 100,
   }),
 )
 

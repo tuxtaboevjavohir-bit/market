@@ -44,7 +44,7 @@ export const safeStorage = {
 /** Нормализация для поиска: регистр, ё→е. */
 export const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').trim()
 
-/** Сжать загруженное изображение до квадрата 320px (для админки). */
+/** Сжать загруженное изображение до квадрата 640px на белом фоне (для админки). */
 export function fileToImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const r = new FileReader()
@@ -53,11 +53,13 @@ export function fileToImage(file: File): Promise<string> {
       const im = new Image()
       im.onerror = () => reject(new Error('Это не изображение'))
       im.onload = () => {
-        const S = 320, c = document.createElement('canvas'); c.width = c.height = S
+        const S = 640, c = document.createElement('canvas'); c.width = c.height = S
         const k = Math.min(S / im.width, S / im.height)
         const w = im.width * k, h = im.height * k
-        c.getContext('2d')!.drawImage(im, (S - w) / 2, (S - h) / 2, w, h)
-        resolve(c.toDataURL('image/webp', 0.85))
+        const g = c.getContext('2d')!
+        g.fillStyle = '#fff'; g.fillRect(0, 0, S, S)
+        g.drawImage(im, (S - w) / 2, (S - h) / 2, w, h)
+        resolve(c.toDataURL('image/webp', 0.8))
       }
       im.src = r.result as string
     }

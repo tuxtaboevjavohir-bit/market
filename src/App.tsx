@@ -1,4 +1,5 @@
-import { Component, type ReactNode } from 'react'
+import { Component, useEffect, type ReactNode } from 'react'
+import { useShop } from './store'
 import { useRoute } from './lib/router'
 import { Footer, Header, TabBar } from './components/Chrome'
 import { CartDrawer, QuickView, Toasts } from './components/Overlays'
@@ -22,6 +23,7 @@ class Boundary extends Component<{ children: ReactNode }, { err: boolean }> {
 
 export default function App() {
   const route = useRoute()
+  useEffect(() => { useShop.getState().load() }, [])
 
   if (route.page === 'admin') {
     return <Boundary><Admin key={route.tab} tab={route.tab} /><Toasts /></Boundary>

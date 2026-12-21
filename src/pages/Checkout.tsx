@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Banknote, CreditCard, Loader2, Lock, MapPin, Smartphone, Zap } from 'lucide-react'
 import { type Order, useCart, useCartTotals, useShop, useUI, useUser } from '../store'
-import { submitOrder } from '../lib/api'
 import { go } from '../lib/router'
 import { cx, tenge } from '../lib/util'
 import { Button, Empty, Field, Photo, inputCls } from '../components/ui'
@@ -35,7 +34,7 @@ const formatPhone = (v: string) => {
 export default function Checkout() {
   const totals = useCartTotals()
   const clear = useCart((s) => s.clear)
-  const addOrder = useShop((s) => s.addOrder)
+  const placeOrder = useShop((s) => s.placeOrder)
   const toast = useUI((s) => s.toast)
   const { profile, signIn } = useUser()
   const slots = useMemo(buildSlots, [])
@@ -83,8 +82,8 @@ export default function Checkout() {
       payment: pay, status: 'new', mine: true,
     }
     try {
-      await submitOrder(order)
-      addOrder(order)
+      const saved = await placeOrder(order, totals.promo)
+      order.id = saved.id
       if (!profile) signIn({ name: order.customer.name, phone: order.customer.phone, address: order.customer.address, apt: form.apt })
       clear()
       toast({ text: `Заказ №${order.id} оформлен` })

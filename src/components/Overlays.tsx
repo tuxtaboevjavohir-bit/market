@@ -197,7 +197,7 @@ export function QuickView() {
           <ul className="mt-5 space-y-2 text-[14px]">
             {p.tags.includes('kids') && <li className="flex items-center gap-2"><Leaf size={16} className="text-basil" /> Подходит для детских вещей</li>}
             <li className="flex items-center gap-2"><ShieldCheck size={16} className="text-basil" /> Заменим, если упаковка пришла повреждённой</li>
-            <li className={cx('flex items-center gap-2', p.stock < 30 && 'text-tomato')}><Check size={16} className={p.stock < 30 ? '' : 'text-basil'} /> {p.stock > 0 ? (p.stock < 30 ? `Осталось ${p.stock} шт.` : 'В наличии') : 'Нет в наличии'}</li>
+            <li className={cx('flex items-center gap-2', p.stock < 5 && 'text-tomato')}><Check size={16} className={p.stock < 5 ? '' : 'text-basil'} /> {p.stock > 0 ? (p.stock < 5 ? `Осталось ${p.stock} шт.` : 'В наличии') : 'Нет в наличии'}</li>
           </ul>
           <div className="mt-6 flex gap-2">
             <div className="flex-1">

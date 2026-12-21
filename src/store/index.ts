@@ -2,6 +2,9 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { CATEGORIES, SEED_PRODUCTS, type Category, type Product } from '../data/catalog'
 import { safeStorage, uid } from '../lib/util'
+import { api, loadCatalog, online } from '../lib/api'
+
+const latency = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
 const storage = createJSONStorage(() => safeStorage)
 
@@ -33,69 +36,82 @@ export interface Order {
   mine?: boolean
 }
 
-/* ─────────── Каталог (редактируется в админке) ─────────── */
+/* ─────────── Каталог (с сервера; редактируется в админке) ─────────── */
 
 interface ShopState {
   products: Product[]
   categories: Category[]
+  /** Заказы магазина — загружаются в админке с сервера. */
   orders: Order[]
-  upsertProduct: (p: Product) => void
-  deleteProduct: (id: string) => void
-  updateCategory: (c: Category) => void
-  addOrder: (o: Order) => void
-  setStatus: (id: string, s: OrderStatus) => void
-  resetDemo: () => void
+  /** Заказы этого покупателя — хранятся в его браузере. */
+  myOrders: Order[]
+  loaded: boolean
+  load: () => Promise<void>
+  loadOrders: () => Promise<void>
+  upsertProduct: (p: Product) => Promise<Product>
+  upsertMany: (ps: Product[]) => Promise<void>
+  deleteProduct: (id: string) => Promise<void>
+  updateCategory: (c: Category) => Promise<void>
+  placeOrder: (o: Order, promo: string | null) => Promise<Order>
+  setStatus: (id: string, s: OrderStatus) => Promise<void>
 }
 
-const DEMO_NAMES = ['Айгерим С.', 'Данияр К.', 'Мария П.', 'Ерлан Т.', 'Асель Н.', 'Тимур Б.', 'Камила Ж.', 'Олжас М.', 'Сауле А.', 'Игорь В.']
-const DEMO_STREETS = ['пр. Абая 150', 'ул. Сатпаева 22', 'мкр. Самал-2, 58', 'ул. Толе би 101', 'пр. Достык 210', 'ул. Жандосова 34']
-const SLOTS = ['Сегодня, 18:00–19:00', 'Сегодня, 19:00–20:00', 'Завтра, 10:00–11:00', 'Завтра, 12:00–13:00']
-
-function demoOrders(): Order[] {
-  const out: Order[] = []
-  let seed = 7
-  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280)
-  const statuses: OrderStatus[] = ['done', 'done', 'done', 'delivering', 'assembling', 'new', 'done', 'cancelled']
-  for (let i = 0; i < 38; i++) {
-    const n = 2 + Math.floor(rnd() * 5)
-    const lines: OrderLine[] = []
-    for (let j = 0; j < n; j++) {
-      const p = SEED_PRODUCTS[Math.floor(rnd() * SEED_PRODUCTS.length)]
-      if (lines.some((l) => l.id === p.id)) continue
-      lines.push({ id: p.id, name: p.name, img: p.img, price: p.price, unit: p.unit, qty: 1 + Math.floor(rnd() * 3) })
-    }
-    const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0)
-    const delivery = subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE
-    const d = new Date(); d.setDate(d.getDate() - Math.floor(i / 2.6)); d.setHours(9 + Math.floor(rnd() * 12), Math.floor(rnd() * 60))
-    out.push({
-      id: 'S' + (10480 - i), createdAt: d.toISOString(), lines, subtotal, delivery, discount: 0, total: subtotal + delivery,
-      customer: { name: DEMO_NAMES[i % DEMO_NAMES.length], phone: `+7 70${i % 8} ${100 + i * 7} ${10 + i} ${20 + i}`, address: DEMO_STREETS[i % DEMO_STREETS.length] },
-      slot: SLOTS[i % SLOTS.length], payment: (['kaspi', 'card', 'cash'] as const)[i % 3],
-      status: i < 4 ? statuses[(i + 3) % 8] : statuses[i % 8],
-    })
-  }
-  return out
+const replace = <T extends { id: string }>(list: T[], x: T, front = true) => {
+  const i = list.findIndex((y) => y.id === x.id)
+  if (i < 0) return front ? [x, ...list] : [...list, x]
+  const next = list.slice(); next[i] = x
+  return next
 }
 
 export const useShop = create<ShopState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       products: SEED_PRODUCTS,
       categories: CATEGORIES,
-      orders: demoOrders(),
-      upsertProduct: (p) => set((s) => {
-        const i = s.products.findIndex((x) => x.id === p.id)
-        if (i < 0) return { products: [p, ...s.products] }
-        const next = s.products.slice(); next[i] = p
-        return { products: next }
-      }),
-      deleteProduct: (id) => set((s) => ({ products: s.products.filter((p) => p.id !== id) })),
-      updateCategory: (c) => set((s) => ({ categories: s.categories.map((x) => (x.id === c.id ? c : x)) })),
-      addOrder: (o) => set((s) => ({ orders: [o, ...s.orders] })),
-      setStatus: (id, status) => set((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, status } : o)) })),
-      resetDemo: () => set({ products: SEED_PRODUCTS, categories: CATEGORIES, orders: demoOrders() }),
+      orders: [],
+      myOrders: [],
+      loaded: false,
+      load: async () => {
+        const data = await loadCatalog()
+        if (data) set({ products: data.products, categories: data.categories.length ? data.categories : CATEGORIES })
+        set({ loaded: true })
+      },
+      loadOrders: async () => {
+        if (!online) return set({ orders: get().myOrders })
+        set({ orders: await api.orders<Order>() })
+      },
+      upsertProduct: async (p) => {
+        const saved = online ? await api.saveProduct(p) : p
+        set((s) => ({ products: replace(s.products, saved) }))
+        return saved
+      },
+      upsertMany: async (ps) => {
+        if (online) await api.saveMany(ps)
+        set((s) => ({ products: ps.reduce((acc, p) => replace(acc, p), s.products) }))
+      },
+      deleteProduct: async (id) => {
+        if (online) await api.deleteProduct(id)
+        set((s) => ({ products: s.products.filter((p) => p.id !== id) }))
+      },
+      updateCategory: async (c) => {
+        const saved = online ? await api.saveCategory(c) : c
+        set((s) => ({ categories: replace(s.categories, saved) }))
+      },
+      placeOrder: async (o, promo) => {
+        await latency(online ? 0 : 600)
+        const saved: Order = online
+          ? await api.placeOrder<Order>({ lines: o.lines.map((l) => ({ id: l.id, qty: l.qty })), customer: o.customer, slot: o.slot, payment: o.payment, promo })
+          : o
+        const mine = { ...saved, mine: true }
+        set((s) => ({ myOrders: [mine, ...s.myOrders].slice(0, 100) }))
+        return mine
+      },
+      setStatus: async (id, status) => {
+        if (online) await api.setStatus(id, status)
+        set((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, status } : o)) }))
+      },
     }),
-    { name: 'gulmar-shop-v1', storage },
+    { name: 'gulmar-shop-v2', storage, partialize: (s) => ({ myOrders: s.myOrders }) },
   ),
 )
 
@@ -213,4 +229,3 @@ export const useUI = create<UIState>()((set, get) => ({
   pulse: () => set({ bump: get().bump + 1 }),
 }))
 
-export const SLOT_OPTIONS = SLOTS
