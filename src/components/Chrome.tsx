@@ -68,7 +68,7 @@ export function Header({ route }: { route: Route }) {
         <div className="mx-auto flex h-9 max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6">
           <span className="flex items-center gap-2"><Truck size={15} className="text-peach" /> Доставка в день заказа, бесплатно от 10 000 ₸</span>
           <span className="hidden sm:block">
-            {subtotal > 0 && left > 0 ? <>До бесплатной доставки ещё <b className="text-peach">{tenge(left)}</b></> : subtotal > 0 ? <b className="text-peach">Доставка бесплатная</b> : <>Бесплатная доставка от {tenge(FREE_DELIVERY_FROM)}</>}
+            {subtotal > 0 && left > 0 ? <>До бесплатной доставки ещё <b className="text-peach">{tenge(left)}</b></> : subtotal > 0 ? <b className="text-peach">Доставка бесплатная</b> : <a href="tel:+77787929263" className="font-semibold hover:text-peach">+7 778 792 92 63</a>}
           </span>
         </div>
       </div>
@@ -191,9 +191,10 @@ export function Footer() {
           </div>
           <div>
             <h4 className="mb-4 font-semibold text-white">Связаться</h4>
-            <p className="font-display text-xl text-white">+7 700 000 00 00</p>
-            <p className="mt-1 text-[15px]">Ежедневно с 8:00 до 23:00</p>
-            <p className="mt-3 text-[15px]">hello@gulmar.kz</p>
+            <a href="tel:+77787929263" className="font-display text-xl text-white hover:text-peach">+7 778 792 92 63</a>
+            <div className="mt-3 flex flex-wrap gap-2"><a href="https://wa.me/77787929263" target="_blank" rel="noreferrer" className="rounded-full bg-[#25D366] px-3 py-1.5 text-[14px] font-semibold text-white hover:opacity-90">WhatsApp</a><a href="https://www.instagram.com/kokshe_gulmar" target="_blank" rel="noreferrer" className="rounded-full bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] px-3 py-1.5 text-[14px] font-semibold text-white hover:opacity-90">Instagram</a></div>
+            <p className="mt-2 text-[15px]">Звоните или пишите, примем заказ</p>
+            <p className="mt-3 text-[15px] text-white">г. Кокшетау, ул. Осипенко, 20,<br />рынок «Троя», магазин GulMar</p>
             <div className="mt-5 flex flex-wrap gap-2 text-[13px]">
               {['Kaspi', 'Visa', 'Mastercard', 'Наличные'].map((m) => <span key={m} className="rounded-full bg-white/10 px-3 py-1.5">{m}</span>)}
             </div>
