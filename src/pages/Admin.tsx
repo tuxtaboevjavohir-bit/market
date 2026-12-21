@@ -500,7 +500,7 @@ export default function Admin({ tab: initial }: { tab?: string }) {
   const pick = (t: Tab) => { setTab(t); history.replaceState(null, '', '#admin-' + t); window.scrollTo({ top: 0 }) }
 
   useEffect(() => {
-    if (!loaded || (online && !signed)) return
+    if (!loaded || !online || !signed) return
     loadOrders().then(() => setReady(true), (e) => { if (!auth.get()) setSigned(false); else { fail(e); setReady(true) } })
     if (!online) return
     const t = setInterval(() => { if (document.visibilityState === 'visible') loadOrders().catch(() => {}) }, 30000)
@@ -508,7 +508,17 @@ export default function Admin({ tab: initial }: { tab?: string }) {
   }, [loaded, signed, loadOrders])
 
   if (!loaded) return <div className="grid min-h-screen place-items-center bg-[#F3F2EC] text-muted">Загрузка…</div>
-  if (online && !signed) return <Login onIn={() => setSigned(true)} />
+  if (!online) return (
+    <div className="grid min-h-screen place-items-center bg-[#F3F2EC] px-4">
+      <div className="w-full max-w-sm rounded-[28px] bg-white p-7 text-center shadow-card">
+        <Logo />
+        <h1 className="mt-6 font-display text-xl font-semibold">Сервер не отвечает</h1>
+        <p className="mt-2 text-[15px] text-muted">Без сервера управление недоступно. Обновите страницу через минуту.</p>
+        <Button className="mt-5 w-full" onClick={() => location.reload()}>Обновить</Button>
+      </div>
+    </div>
+  )
+  if (!signed) return <Login onIn={() => setSigned(true)} />
 
   return (
     <div className="min-h-screen bg-[#F3F2EC]">

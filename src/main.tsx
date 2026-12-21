@@ -1,3 +1,6 @@
+// Старый адрес магазина ведёт на новый, где работают сервер и админка.
+if (location.hostname === 'market-15o6.onrender.com') location.replace('https://gulmar.onrender.com/' + location.hash)
+
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'

@@ -50,7 +50,8 @@ async function call<T>(method: string, url: string, body?: unknown, admin = fals
 /** Есть ли сервер. Определяется при загрузке каталога. */
 export let online = false
 
-export async function loadCatalog(): Promise<{ products: Product[]; categories: Category[] } | null> {
+export async function loadCatalog(retry = 2): Promise<{ products: Product[]; categories: Category[] } | null> {
+  if (location.protocol === 'file:') return null
   try {
     const r = await fetch('./api/catalog', { headers: { accept: 'application/json' } })
     if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return null
@@ -58,7 +59,10 @@ export async function loadCatalog(): Promise<{ products: Product[]; categories: 
     if (!Array.isArray(data.products)) return null
     online = true
     return data
-  } catch { return null }
+  } catch {
+    if (retry > 0) { await new Promise((r) => setTimeout(r, 2000)); return loadCatalog(retry - 1) }
+    return null
+  }
 }
 
 export const api = {
