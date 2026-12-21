@@ -6,10 +6,10 @@ import { cx, norm, picSrc, safeStorage, tenge } from '../lib/util'
 import { useAddToCart } from './ProductCard'
 import { Photo } from './ui'
 
-const POPULAR = ['клубника', 'молоко', 'авокадо', 'круассан', 'пельмени', 'мёд']
+const POPULAR = ['ariel', 'fairy', 'гель для стирки', 'кондиционер', 'domestos', 'прокладки']
 
 function readRecent(): string[] {
-  try { return JSON.parse(safeStorage.getItem('sochno-recent') ?? '[]') } catch { return [] }
+  try { return JSON.parse(safeStorage.getItem('gulmar-recent') ?? '[]') } catch { return [] }
 }
 
 /** Поиск с мгновенными подсказками и навигацией с клавиатуры. */
@@ -51,7 +51,7 @@ export function Search({ className, autoFocus }: { className?: string; autoFocus
     const t = term.trim()
     if (t) {
       const next = [t, ...recent.filter((x) => x !== t)].slice(0, 5)
-      setRecent(next); safeStorage.setItem('sochno-recent', JSON.stringify(next))
+      setRecent(next); safeStorage.setItem('gulmar-recent', JSON.stringify(next))
     }
     patch({ q: t }); setOpen(false); setQ(t); go('catalog')
     ;(document.activeElement as HTMLElement)?.blur()
@@ -77,7 +77,7 @@ export function Search({ className, autoFocus }: { className?: string; autoFocus
           onChange={(e) => { setQ(e.target.value); setOpen(true); setHi(-1) }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKey}
-          placeholder="Найти продукты, например «клубника»"
+          placeholder="Найти товар, например «Ariel»"
           aria-label="Поиск товаров"
           aria-autocomplete="list"
           aria-expanded={open}
@@ -137,7 +137,7 @@ export function Search({ className, autoFocus }: { className?: string; autoFocus
                 className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-basil text-white transition hover:bg-basil-deep active:scale-90"
               >
                 <Plus size={17} />
-                {inCart[p.id] ? <span className="absolute -right-1 -top-1 grid h-4.5 min-w-[18px] place-items-center rounded-full bg-lime px-1 text-[11px] font-bold text-basil-deep">{inCart[p.id]}</span> : null}
+                {inCart[p.id] ? <span className="absolute -right-1 -top-1 grid h-4.5 min-w-[18px] place-items-center rounded-full bg-lime px-1 text-[11px] font-bold text-white">{inCart[p.id]}</span> : null}
               </button>
             </div>
           ))}

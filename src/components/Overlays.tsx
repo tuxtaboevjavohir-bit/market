@@ -77,7 +77,7 @@ export function CartDrawer() {
 
         {count === 0 ? (
           <div className="flex-1 overflow-y-auto">
-            <Empty img="1f9fa" title="Корзина пока пуста" text="Положите что-нибудь вкусное — привезём за час." action={<Button onClick={() => { setCart(false); go('catalog') }}>Перейти в каталог</Button>} />
+            <Empty img="1f9fa" title="Корзина пока пуста" text="Добавьте нужное, привезём в день заказа." action={<Button onClick={() => { setCart(false); go('catalog') }}>Перейти в каталог</Button>} />
           </div>
         ) : (
           <>
@@ -129,7 +129,7 @@ export function CartDrawer() {
                 {promo ? (
                   <div className="flex items-center gap-2 text-[15px] text-basil"><Tag size={17} /> Промокод <b>{promo}</b> применён: −10%</div>
                 ) : (
-                  <form onSubmit={(e) => { e.preventDefault(); if (applyPromo(code)) { setCodeErr(''); toast({ text: 'Промокод применён' }) } else setCodeErr('Такого промокода нет. Попробуйте СОЧНО10') }} className="flex gap-2">
+                  <form onSubmit={(e) => { e.preventDefault(); if (applyPromo(code)) { setCodeErr(''); toast({ text: 'Промокод применён' }) } else setCodeErr('Такого промокода нет. Попробуйте GULMAR10') }} className="flex gap-2">
                     <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Промокод" aria-label="Промокод" className="h-11 min-w-0 flex-1 rounded-full bg-[#F1F0E9] px-4 text-base outline-none focus:ring-2 focus:ring-basil" />
                     <Button variant="ghost" type="submit">Применить</Button>
                   </form>
@@ -195,8 +195,8 @@ export function QuickView() {
           <div className="mt-5"><Price price={p.price} old={p.oldPrice} size="lg" /></div>
           <p className="mt-4 text-[15px] leading-relaxed text-ink/80">{p.desc}</p>
           <ul className="mt-5 space-y-2 text-[14px]">
-            {p.tags.includes('local') && <li className="flex items-center gap-2"><Leaf size={16} className="text-basil" /> От местного производителя</li>}
-            <li className="flex items-center gap-2"><ShieldCheck size={16} className="text-basil" /> Вернём деньги, если продукт не понравится</li>
+            {p.tags.includes('kids') && <li className="flex items-center gap-2"><Leaf size={16} className="text-basil" /> Подходит для детских вещей</li>}
+            <li className="flex items-center gap-2"><ShieldCheck size={16} className="text-basil" /> Заменим, если упаковка пришла повреждённой</li>
             <li className={cx('flex items-center gap-2', p.stock < 30 && 'text-tomato')}><Check size={16} className={p.stock < 30 ? '' : 'text-basil'} /> {p.stock > 0 ? (p.stock < 30 ? `Осталось ${p.stock} шт.` : 'В наличии') : 'Нет в наличии'}</li>
           </ul>
           <div className="mt-6 flex gap-2">
@@ -237,9 +237,9 @@ export function Toasts() {
     <div className="pointer-events-none fixed inset-x-0 bottom-[92px] z-[80] flex flex-col items-center gap-2 px-4 md:bottom-6 md:left-auto md:right-6 md:items-end" aria-live="polite">
       {toasts.map((t) => (
         <div key={t.id} className={cx('pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl py-2.5 pl-3 pr-2 text-[15px] shadow-lift animate-rise', t.tone === 'err' ? 'bg-tomato text-white' : 'bg-ink text-white')}>
-          {t.img ? <img src={imgSrc(t.img)} alt="" className="h-8 w-8 rounded-lg object-cover" /> : <Check size={18} className="ml-1 text-lime" />}
+          {t.img ? <img src={imgSrc(t.img)} alt="" className="h-8 w-8 rounded-lg object-cover" /> : <Check size={18} className="ml-1 text-peach" />}
           <span className="min-w-0 flex-1 truncate">{t.text}</span>
-          {t.action && <button onClick={() => { t.action!.run(); dismiss(t.id) }} className="rounded-full px-3 py-1.5 font-semibold text-lime hover:bg-white/10">{t.action.label}</button>}
+          {t.action && <button onClick={() => { t.action!.run(); dismiss(t.id) }} className="rounded-full px-3 py-1.5 font-semibold text-peach hover:bg-white/10">{t.action.label}</button>}
         </div>
       ))}
     </div>

@@ -51,7 +51,7 @@ export default function Checkout() {
   useEffect(() => { if (day !== 'asap') setSlot((day === 'today' ? slots.today : slots.tomorrow)[0] ?? '') }, [day, slots])
 
   if (totals.count === 0) {
-    return <Empty img="1f9fa" title="В корзине пусто" text="Добавьте продукты, а потом вернитесь к оформлению." action={<a href="#catalog"><Button>В каталог</Button></a>} />
+    return <Empty img="1f9fa" title="В корзине пусто" text="Добавьте товары, а потом вернитесь к оформлению." action={<a href="#catalog"><Button>В каталог</Button></a>} />
   }
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -79,7 +79,7 @@ export default function Checkout() {
       lines: totals.lines.map(({ p, qty }) => ({ id: p.id, name: p.name, img: p.img, price: p.price, unit: p.unit, qty })),
       subtotal: totals.subtotal, delivery: totals.delivery, discount: totals.discount, total: totals.total,
       customer: { name: form.name.trim(), phone: form.phone, address: form.address.trim(), apt: form.apt.trim(), comment: form.comment.trim() },
-      slot: day === 'asap' ? 'Как можно скорее, ~60 минут' : `${day === 'today' ? 'Сегодня' : 'Завтра'}, ${slot}`,
+      slot: day === 'asap' ? 'Как можно скорее, сегодня' : `${day === 'today' ? 'Сегодня' : 'Завтра'}, ${slot}`,
       payment: pay, status: 'new', mine: true,
     }
     try {
@@ -99,7 +99,7 @@ export default function Checkout() {
   return (
     <div className="mx-auto max-w-[1180px] px-4 pt-6 sm:px-6 sm:pt-10">
       <h1 className="font-display text-[28px] font-semibold sm:text-[36px]">Оформление заказа</h1>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
         <div className="space-y-4">
           <section className="rounded-[28px] bg-white p-5 shadow-card sm:p-7">
             <h2 className="mb-4 text-lg font-semibold">Получатель</h2>
@@ -124,16 +124,16 @@ export default function Checkout() {
               {([['asap', 'Как можно скорее'], ['today', 'Сегодня'], ['tomorrow', 'Завтра']] as const).map(([k, l]) => (
                 <button key={k} disabled={k === 'today' && !slots.today.length} onClick={() => setDay(k)} aria-pressed={day === k}
                   className={cx('flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl px-2 text-center text-[14px] font-semibold ring-1 ring-inset transition sm:text-[15px] disabled:opacity-40', day === k ? 'bg-basil text-white ring-basil' : 'ring-line hover:ring-ink/30')}>
-                  {k === 'asap' && <Zap size={16} className={day === k ? 'text-lime' : 'text-basil'} />}{l}
+                  {k === 'asap' && <Zap size={16} className={day === k ? 'text-peach' : 'text-basil'} />}{l}
                 </button>
               ))}
             </div>
             {day === 'asap' ? (
-              <p className="mt-4 rounded-2xl bg-basil-soft p-4 text-[15px] text-basil-deep">Соберём сразу после оформления и привезём примерно за 60 минут.</p>
+              <p className="mt-4 rounded-2xl bg-basil-soft p-4 text-[15px] text-basil-deep">Соберём сразу после оформления и привезём сегодня.</p>
             ) : (
               <div className="no-bar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
                 {daySlots.map((s) => (
-                  <button key={s} onClick={() => { setSlot(s); setErrors({ ...errors, slot: '' }) }} aria-pressed={slot === s} className={cx('shrink-0 rounded-full px-4 py-2.5 text-[15px] font-medium tabular-nums ring-1 ring-inset transition', slot === s ? 'bg-lime text-basil-deep ring-lime' : 'ring-line hover:ring-ink/30')}>{s}</button>
+                  <button key={s} onClick={() => { setSlot(s); setErrors({ ...errors, slot: '' }) }} aria-pressed={slot === s} className={cx('shrink-0 rounded-full px-4 py-2.5 text-[15px] font-medium tabular-nums ring-1 ring-inset transition', slot === s ? 'bg-lime text-white ring-lime' : 'ring-line hover:ring-ink/30')}>{s}</button>
                 ))}
               </div>
             )}

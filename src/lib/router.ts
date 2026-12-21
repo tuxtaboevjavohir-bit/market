@@ -52,10 +52,12 @@ export interface Filters {
   min: number | null
   max: number | null
   deals: boolean
-  local: boolean
+  kids: boolean
   brands: string[]
+  kinds: string[]
+  sizes: string[]
 }
-export const DEFAULT_FILTERS: Filters = { q: '', sort: 'popular', min: null, max: null, deals: false, local: false, brands: [] }
+export const DEFAULT_FILTERS: Filters = { q: '', sort: 'popular', min: null, max: null, deals: false, kids: false, brands: [], kinds: [], sizes: [] }
 
 export const useFilters = create<Filters & { patch: (f: Partial<Filters>) => void; reset: () => void }>()((set) => ({
   ...DEFAULT_FILTERS,

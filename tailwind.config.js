@@ -4,12 +4,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: '#FBFAF6',      // фон
-        ink: '#13261C',        // основной текст
-        basil: { DEFAULT: '#1D6B45', deep: '#0F3D27', soft: '#E3F0E6' }, // бренд
-        lime: '#CFF26B',       // акцент действий
+        paper: '#FBF8F2',      // фон (кремовый из логотипа)
+        ink: '#17302A',        // основной текст
+        basil: { DEFAULT: '#2F6F61', deep: '#1F4A41', soft: '#E3EEEA' }, // бренд: зелёный из логотипа Gulmar
+        lime: '#E8795B',       // акцент действий: коралловый из логотипа
+        peach: '#F6B49A',      // коралловый на тёмном фоне
+        cream: '#F7F1E5',      // кремовый из логотипа
         tomato: '#EE4B2B',     // скидки
-        muted: '#62705F',
+        muted: '#5F6E69',
         line: '#E7E6DE',
       },
       fontFamily: {

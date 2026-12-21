@@ -1,7 +1,7 @@
 import { Fragment, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, BarChart3, ImagePlus, LayoutGrid, Package, Pencil, Percent, Plus, RotateCcw, Search, ShoppingCart, Trash2, Users } from 'lucide-react'
 import { STATUS, type Order, type OrderStatus, useShop, useUI } from '../store'
-import type { CategoryId, Product } from '../data/catalog'
+import { inCat, type CategoryId, type Product } from '../data/catalog'
 import { cx, fileToImage, fmtDate, imgSrc, norm, pct, picSrc, plural, tenge, uid } from '../lib/util'
 import { Button, Field, Modal, inputCls } from '../components/ui'
 
@@ -140,7 +140,7 @@ function OrdersTable({ orders }: { orders: Order[] }) {
               </tr>
               {open === o.id && (
                 <tr className="border-b border-line bg-[#FAFAF6]"><td colSpan={5} className="p-4">
-                  <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">{o.lines.map((l) => <li key={l.id} className="flex items-center gap-2"><img src={picSrc(l.img)} alt="" className="h-6 w-6 rounded object-cover" />{l.name} × {l.qty}<span className="ml-auto tabular-nums">{tenge(l.qty * l.price)}</span></li>)}</ul>
+                  <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">{o.lines.map((l) => <li key={l.id} className="flex items-center gap-2"><img src={picSrc(l.id) || picSrc(l.img)} alt="" className="h-6 w-6 rounded object-cover" />{l.name} × {l.qty}<span className="ml-auto tabular-nums">{tenge(l.qty * l.price)}</span></li>)}</ul>
                   {o.customer.comment && <p className="mt-2 text-muted">Комментарий: {o.customer.comment}</p>}
                 </td></tr>
               )}
@@ -171,7 +171,7 @@ function Orders() {
 }
 
 /* ─────────── Товары ─────────── */
-const EMPTY: Product = { id: '', name: '', cat: 'produce', img: '1f34e', price: 0, unit: '1 шт', brand: '', rating: 5, reviews: 0, sold: 0, added: '', tags: ['new'], desc: '', stock: 50 }
+const EMPTY: Product = { id: '', name: '', cat: 'powder', img: '1f9fc', price: 0, unit: '1 шт', brand: '', rating: 5, reviews: 0, sold: 0, added: '', tags: ['new'], desc: '', stock: 50 }
 
 function ProductEditor({ initial, onClose }: { initial: Product | null; onClose: () => void }) {
   const categories = useShop((s) => s.categories)
@@ -214,11 +214,11 @@ function ProductEditor({ initial, onClose }: { initial: Product | null; onClose:
           {imgErr && <p className="text-[13px] text-tomato">{imgErr}</p>}
         </div>
       </div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2"><Field label="Название" error={errs.name}><input value={p.name} onChange={(e) => set('name', e.target.value)} className={inputCls(errs.name)} placeholder="Например, Сыр Маасдам" /></Field></div>
         <Field label="Категория">
           <select value={p.cat} onChange={(e) => set('cat', e.target.value as CategoryId)} className={inputCls()}>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {categories.filter((c) => c.id !== 'baby').map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </Field>
         <Field label="Производитель"><input value={p.brand} onChange={(e) => set('brand', e.target.value)} className={inputCls()} /></Field>
@@ -231,8 +231,8 @@ function ProductEditor({ initial, onClose }: { initial: Product | null; onClose:
         <Field label="Остаток на складе, шт."><input type="number" inputMode="numeric" value={p.stock} onChange={(e) => set('stock', Math.max(0, +e.target.value))} className={inputCls()} /></Field>
         <div className="sm:col-span-2"><Field label="Описание"><textarea rows={3} value={p.desc} onChange={(e) => set('desc', e.target.value)} className={cx(inputCls(), 'h-auto py-3')} /></Field></div>
         <div className="flex flex-wrap gap-4 sm:col-span-2">
-          {[['new', 'Метка «Новинка»'], ['local', 'Местный производитель']].map(([t, l]) => (
-            <label key={t} className="flex items-center gap-2 text-[15px]"><input type="checkbox" className="h-5 w-5 accent-[#1D6B45]" checked={p.tags.includes(t)} onChange={(e) => set('tags', e.target.checked ? [...p.tags, t] : p.tags.filter((x) => x !== t))} />{l}</label>
+          {[['new', 'Метка «Новинка»'], ['kids', 'Подходит для детей']].map(([t, l]) => (
+            <label key={t} className="flex items-center gap-2 text-[15px]"><input type="checkbox" className="h-5 w-5 accent-[#2F6F61]" checked={p.tags.includes(t)} onChange={(e) => set('tags', e.target.checked ? [...p.tags, t] : p.tags.filter((x) => x !== t))} />{l}</label>
           ))}
         </div>
       </div>
@@ -254,7 +254,7 @@ function Products() {
   const [cat, setCat] = useState('all')
   const [edit, setEdit] = useState<Product | null | 'new'>(null)
   const [confirm, setConfirm] = useState<Product | null>(null)
-  const list = products.filter((p) => (cat === 'all' || p.cat === cat) && (!q || norm(p.name).includes(norm(q))))
+  const list = products.filter((p) => (cat === 'all' || inCat(p, cat)) && (!q || norm(p.name).includes(norm(q))))
 
   return (
     <div>
@@ -356,7 +356,7 @@ function Categories() {
     <div>
       <h1 className="font-display text-[28px] font-semibold">Категории</h1>
       <p className="mt-1 text-muted">Название и цвет плитки меняются на сайте сразу.</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {categories.map((c) => (
           <div key={c.id} className="flex items-center gap-3 rounded-[22px] bg-white p-4 shadow-card">
             <label className="relative grid h-14 w-14 shrink-0 cursor-pointer place-items-center rounded-2xl" style={{ background: c.tint }} title="Цвет плитки">
@@ -365,7 +365,7 @@ function Categories() {
             </label>
             <div className="min-w-0 flex-1">
               <input defaultValue={c.name} aria-label="Название категории" onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== c.name) { update({ ...c, name: v }); toast({ text: 'Категория переименована' }) } }} className="w-full rounded-lg bg-transparent px-1 py-1 font-semibold outline-none focus:bg-[#F6F5EF]" />
-              <p className="px-1 text-[13px] text-muted">{products.filter((p) => p.cat === c.id).length} товаров</p>
+              <p className="px-1 text-[13px] text-muted">{products.filter((p) => inCat(p, c.id)).length} товаров</p>
             </div>
             <a href={`#catalog-${c.id}`} className="text-sm font-semibold text-basil hover:underline">На сайте</a>
           </div>
@@ -383,7 +383,7 @@ function Discounts() {
   const toast = useUI((s) => s.toast)
   const [cat, setCat] = useState<string>('produce')
   const [val, setVal] = useState(15)
-  const target = products.filter((p) => cat === 'all' || p.cat === cat)
+  const target = products.filter((p) => cat === 'all' || inCat(p, cat))
   const apply = () => {
     target.forEach((p) => {
       const base = p.oldPrice ?? p.price
@@ -402,7 +402,7 @@ function Discounts() {
       <div className="mt-4 rounded-[24px] bg-white p-5 shadow-card sm:p-7">
         <h2 className="font-semibold">Скидка на категорию</h2>
         <p className="text-[14px] text-muted">Новая цена считается от цены до скидки и округляется до 10 ₸.</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
           <Field label="Категория">
             <select value={cat} onChange={(e) => setCat(e.target.value)} className={inputCls()}>
               <option value="all">Весь каталог</option>
@@ -410,7 +410,7 @@ function Discounts() {
             </select>
           </Field>
           <Field label={`Размер скидки: ${val}%`}>
-            <input type="range" min={5} max={50} step={5} value={val} onChange={(e) => setVal(+e.target.value)} className="h-12 w-full accent-[#1D6B45]" />
+            <input type="range" min={5} max={50} step={5} value={val} onChange={(e) => setVal(+e.target.value)} className="h-12 w-full accent-[#2F6F61]" />
           </Field>
           <Button onClick={apply}>Применить к {target.length}</Button>
           <Button variant="ghost" onClick={remove}><RotateCcw size={16} /> Снять скидки</Button>
@@ -448,7 +448,7 @@ export default function Admin({ tab: initial }: { tab?: string }) {
           </div>
           <nav className="no-bar flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3">
             {TABS.map(({ k, label, icon: Icon }) => (
-              <button key={k} onClick={() => pick(k)} className={cx('flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition', tab === k ? 'bg-lime text-basil-deep' : 'text-white/80 hover:bg-white/10')}>
+              <button key={k} onClick={() => pick(k)} className={cx('flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition', tab === k ? 'bg-lime text-white' : 'text-white/80 hover:bg-white/10')}>
                 <Icon size={18} /> {label}
                 {k === 'orders' && newCount > 0 && <span className="ml-auto rounded-full bg-tomato px-1.5 text-[12px] font-bold text-white">{newCount}</span>}
               </button>

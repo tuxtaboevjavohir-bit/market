@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode, type ButtonHTMLAttributes } from 'react'
 import { Minus, Plus, Star, X } from 'lucide-react'
 import { cx, imgSrc, tenge } from '../lib/util'
+import logo from '../assets/logo.png'
 
 /* ─── Логотип: капля-лист и словесный знак ─── */
 export function Logo({ light = false, className = '' }: { light?: boolean; className?: string }) {
   return (
-    <a href="#home" className={cx('flex items-center gap-2 select-none', className)} aria-label="Сочно — на главную">
-      <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden>
-        <circle cx="20" cy="22" r="15" fill={light ? '#CFF26B' : '#1D6B45'} />
-        <path d="M20 7c6 1 10 5 10 11-6 0-10-4-10-11Z" fill={light ? '#fff' : '#CFF26B'} />
-        <circle cx="15" cy="24" r="3.2" fill={light ? '#0F3D27' : '#fff'} opacity=".9" />
-      </svg>
-      <span className={cx('font-display text-[22px] font-semibold tracking-tight', light ? 'text-white' : 'text-ink')}>сочно</span>
+    <a href="#home" className={cx('flex items-center gap-2.5 select-none', className)} aria-label="Gulmar — на главную">
+      <img src={logo} alt="" className="h-11 w-11 shrink-0 rounded-full" />
+      <span className="leading-none">
+        <span className={cx('block font-display text-[21px] font-semibold tracking-tight', light ? 'text-white' : 'text-basil')}>Gulmar</span>
+        <span className={cx('mt-1 block text-[11px] font-semibold tracking-[0.18em]', light ? 'text-white/60' : 'text-muted')}>ХОЗТОВАРЫ</span>
+      </span>
     </a>
   )
 }
@@ -21,7 +21,7 @@ type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' 
 export function Button({ variant = 'primary', size = 'md', className, children, ...rest }: BtnProps) {
   const v = {
     primary: 'bg-basil text-white hover:bg-basil-deep',
-    lime: 'bg-lime text-basil-deep hover:brightness-95',
+    lime: 'bg-lime text-white hover:brightness-95',
     ghost: 'bg-transparent text-ink ring-1 ring-inset ring-line hover:bg-white hover:ring-ink/20',
     light: 'bg-white text-ink hover:bg-white/90',
     danger: 'bg-tomato text-white hover:brightness-95',
@@ -42,7 +42,7 @@ export function Stepper({ qty, onChange, size = 'md', tone = 'lime' }: { qty: nu
   const h = { sm: 'h-8', md: 'h-10', lg: 'h-12' }[size]
   const w = { sm: 'w-8', md: 'w-10', lg: 'w-12' }[size]
   return (
-    <div className={cx('flex items-center justify-between rounded-full font-semibold', h, tone === 'lime' ? 'bg-lime text-basil-deep' : 'bg-basil-soft text-basil-deep')}>
+    <div className={cx('flex items-center justify-between rounded-full font-semibold', h, tone === 'lime' ? 'bg-lime text-white' : 'bg-basil-soft text-white')}>
       <button aria-label="Меньше" onClick={() => onChange(qty - 1)} className={cx('grid place-items-center rounded-full transition hover:bg-black/5 active:scale-90', h, w)}>
         <Minus size={16} strokeWidth={2.5} />
       </button>

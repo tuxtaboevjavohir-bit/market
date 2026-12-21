@@ -1,9 +1,8 @@
-import { PHOTOS } from '../data/photos'
 import { useState } from 'react'
 import { Check, ChevronDown, LogOut, Package, RotateCcw } from 'lucide-react'
 import { STATUS, type Order, useCart, useFav, useShop, useUI, useUser } from '../store'
 import { go } from '../lib/router'
-import { cx, fmtDate, imgSrc, plural, tenge } from '../lib/util'
+import { cx, fmtDate, imgSrc, photoOf, plural, tenge } from '../lib/util'
 import { Button, Empty, Field, inputCls } from '../components/ui'
 import { Grid, ProductCard } from '../components/ProductCard'
 
@@ -39,14 +38,14 @@ export function OrderDone({ id }: { id: string }) {
         <h1 className="mt-6 font-display text-[28px] font-semibold leading-tight sm:text-[34px]">Заказ принят!</h1>
         <p className="mt-2 text-muted">Номер заказа <b className="text-ink">№{order.id}</b>. Мы пришлём SMS, когда курьер выедет.</p>
         <div className="mt-8 text-left"><StatusTrack status={order.status} /></div>
-        <dl className="mt-8 grid gap-3 rounded-3xl bg-[#F6F5EF] p-5 text-left text-[15px] sm:grid-cols-2">
+        <dl className="mt-8 grid grid-cols-1 gap-3 rounded-3xl bg-[#F6F5EF] p-5 text-left text-[15px] sm:grid-cols-2">
           <div><dt className="text-muted">Доставка</dt><dd className="font-semibold">{order.slot}</dd></div>
           <div><dt className="text-muted">Адрес</dt><dd className="font-semibold">{order.customer.address}{order.customer.apt ? `, ${order.customer.apt}` : ''}</dd></div>
           <div><dt className="text-muted">Оплата</dt><dd className="font-semibold">{PAY_LABEL[order.payment]}</dd></div>
           <div><dt className="text-muted">Сумма</dt><dd className="font-semibold">{tenge(order.total)}</dd></div>
         </dl>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {order.lines.map((l) => <img key={l.id} src={PHOTOS[l.id] || imgSrc(l.img)} alt={l.name} title={`${l.name} × ${l.qty}`} className="h-12 w-12 rounded-xl object-cover" />)}
+          {order.lines.map((l) => <img key={l.id} src={photoOf(l.id) || imgSrc(l.img)} alt={l.name} title={`${l.name} × ${l.qty}`} className="h-12 w-12 rounded-xl object-cover" />)}
         </div>
         <div className="mt-8 flex flex-col justify-center gap-2 sm:flex-row">
           <a href="#account"><Button variant="ghost" size="lg" className="w-full">Мои заказы</Button></a>
@@ -74,7 +73,7 @@ export function Favorites() {
         {list.length > 0 && <Button onClick={() => { list.filter((p) => p.stock > 0).forEach((p) => add(p.id)); toast({ text: 'Всё избранное в корзине' }); useUI.getState().pulse() }}>Всё в корзину</Button>}
       </div>
       {list.length ? <Grid>{list.map((p) => <ProductCard key={p.id} p={p} />)}</Grid> : (
-        <Empty img="1f496" title="Здесь будут любимые продукты" text="Нажимайте на сердечко у товара — так их будет проще найти в следующий раз." action={<a href="#catalog"><Button>Выбрать продукты</Button></a>} />
+        <Empty img="1f496" title="Здесь будут избранные товары" text="Нажимайте на сердечко у товара — так их будет проще найти в следующий раз." action={<a href="#catalog"><Button>Выбрать продукты</Button></a>} />
       )}
     </div>
   )
@@ -131,7 +130,7 @@ function OrderRow({ o }: { o: Order }) {
       </div>
       <div className="mt-4 flex items-center gap-2">
         <div className="flex -space-x-2">
-          {o.lines.slice(0, 5).map((l) => <img key={l.id} src={PHOTOS[l.id] || imgSrc(l.img)} alt="" className="h-11 w-11 rounded-full object-cover ring-2 ring-white" />)}
+          {o.lines.slice(0, 5).map((l) => <img key={l.id} src={photoOf(l.id) || imgSrc(l.img)} alt="" className="h-11 w-11 rounded-full object-cover ring-2 ring-white" />)}
         </div>
         {o.lines.length > 5 && <span className="text-sm text-muted">+{o.lines.length - 5}</span>}
         <span className="ml-auto text-lg font-bold tabular-nums">{tenge(o.total)}</span>
@@ -165,14 +164,14 @@ export default function Account() {
   return (
     <div className="mx-auto max-w-[980px] px-4 pt-6 sm:px-6 sm:pt-10">
       <div className="flex flex-wrap items-center gap-4 rounded-[32px] bg-basil-deep p-6 text-white sm:p-8">
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-lime font-display text-2xl font-semibold text-basil-deep">{profile.name.slice(0, 1).toUpperCase()}</span>
+        <span className="grid h-16 w-16 place-items-center rounded-full bg-lime font-display text-2xl font-semibold text-white">{profile.name.slice(0, 1).toUpperCase()}</span>
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-[24px] font-semibold sm:text-[30px]">Привет, {profile.name}!</h1>
           <p className="text-white/70">{profile.phone}</p>
         </div>
         <div className="flex gap-6 text-sm">
-          <div><p className="font-display text-2xl font-semibold text-lime">{orders.length}</p><p className="text-white/70">{plural(orders.length, 'заказ', 'заказа', 'заказов')}</p></div>
-          <div><p className="font-display text-2xl font-semibold text-lime">{tenge(spent)}</p><p className="text-white/70">всего покупок</p></div>
+          <div><p className="font-display text-2xl font-semibold text-peach">{orders.length}</p><p className="text-white/70">{plural(orders.length, 'заказ', 'заказа', 'заказов')}</p></div>
+          <div><p className="font-display text-2xl font-semibold text-peach">{tenge(spent)}</p><p className="text-white/70">всего покупок</p></div>
         </div>
       </div>
 
@@ -185,7 +184,7 @@ export default function Account() {
 
       {tab === 'orders' ? (
         orders.length ? <ul className="mt-6 space-y-3">{orders.map((o) => <OrderRow key={o.id} o={o} />)}</ul> : (
-          <Empty img="1f4e6" title="Заказов пока нет" text="Первый заказ — со скидкой 10% по промокоду СОЧНО10." action={<Button onClick={() => go('catalog')}><Package size={18} /> За покупками</Button>} />
+          <Empty img="1f4e6" title="Заказов пока нет" text="Первый заказ — со скидкой 10% по промокоду GULMAR10." action={<Button onClick={() => go('catalog')}><Package size={18} /> За покупками</Button>} />
         )
       ) : (
         <form className="mt-6 space-y-4 rounded-[28px] bg-white p-6 shadow-card sm:p-8" onSubmit={(e) => { e.preventDefault(); if (draft) { update(draft); toast({ text: 'Профиль сохранён' }) } }}>

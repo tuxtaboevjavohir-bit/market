@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Heart, Home, LayoutGrid, MapPin, Search as SearchIcon, ShoppingBag, Truck, User, X } from 'lucide-react'
+import { inCat } from '../data/catalog'
 import { FREE_DELIVERY_FROM, useCartTotals, useFav, useShop, useUI, useUser } from '../store'
 import { useFilters, type Route } from '../lib/router'
 import { cx, picSrc, tenge } from '../lib/util'
@@ -19,7 +20,7 @@ function CartButton() {
     >
       <ShoppingBag size={20} />
       <span key={bump} className={cx('tabular-nums', bump && 'animate-pop')}>{count ? tenge(total) : 'Корзина'}</span>
-      {count > 0 && <span className="absolute -right-1 -top-1 grid h-6 min-w-6 place-items-center rounded-full bg-lime px-1.5 text-xs font-bold text-basil-deep ring-2 ring-paper">{count}</span>}
+      {count > 0 && <span className="absolute -right-1 -top-1 grid h-6 min-w-6 place-items-center rounded-full bg-lime px-1.5 text-xs font-bold text-white ring-2 ring-paper">{count}</span>}
     </button>
   )
 }
@@ -36,7 +37,7 @@ function CatalogMenu({ onClose }: { onClose: () => void }) {
             <img src={picSrc(c.img)} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover transition group-hover:scale-105" />
             <span>
               <span className="block text-[15px] font-semibold leading-tight text-ink">{c.name}</span>
-              <span className="text-[13px] text-muted">{products.filter((p) => p.cat === c.id).length} товаров</span>
+              <span className="text-[13px] text-muted">{products.filter((p) => inCat(p, c.id)).length} товаров</span>
             </span>
           </a>
         ))}
@@ -65,9 +66,9 @@ export function Header({ route }: { route: Route }) {
     <>
       <div className="bg-basil-deep text-[13px] text-white/90">
         <div className="mx-auto flex h-9 max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6">
-          <span className="flex items-center gap-2"><Truck size={15} className="text-lime" /> Привезём за 60 минут, с 8:00 до 23:00</span>
+          <span className="flex items-center gap-2"><Truck size={15} className="text-peach" /> Доставка в день заказа, бесплатно от 10 000 ₸</span>
           <span className="hidden sm:block">
-            {subtotal > 0 && left > 0 ? <>До бесплатной доставки ещё <b className="text-lime">{tenge(left)}</b></> : subtotal > 0 ? <b className="text-lime">Доставка бесплатная</b> : <>Бесплатная доставка от {tenge(FREE_DELIVERY_FROM)}</>}
+            {subtotal > 0 && left > 0 ? <>До бесплатной доставки ещё <b className="text-peach">{tenge(left)}</b></> : subtotal > 0 ? <b className="text-peach">Доставка бесплатная</b> : <>Бесплатная доставка от {tenge(FREE_DELIVERY_FROM)}</>}
           </span>
         </div>
       </div>
@@ -79,7 +80,7 @@ export function Header({ route }: { route: Route }) {
               onClick={() => setMenu((v) => !v)}
               onMouseEnter={() => setMenu(true)}
               aria-expanded={menu}
-              className={cx('hidden h-12 items-center gap-2 rounded-full px-5 font-semibold transition md:flex', menu ? 'bg-ink text-white' : 'bg-lime text-basil-deep hover:brightness-95')}
+              className={cx('hidden h-12 items-center gap-2 rounded-full px-5 font-semibold transition md:flex', menu ? 'bg-ink text-white' : 'bg-lime text-white hover:brightness-95')}
             >
               {menu ? <X size={19} /> : <LayoutGrid size={19} />} Каталог
             </button>
@@ -139,10 +140,10 @@ export function TabBar({ route }: { route: Route }) {
             onClick={() => setCart(true)}
             data-cart-target
             aria-label={`Корзина: ${count} товаров`}
-            className={cx('relative -mt-7 grid h-16 w-16 place-items-center rounded-full shadow-lift ring-4 ring-paper transition active:scale-90', count ? 'bg-basil text-white' : 'bg-lime text-basil-deep')}
+            className={cx('relative -mt-7 grid h-16 w-16 place-items-center rounded-full shadow-lift ring-4 ring-paper transition active:scale-90', count ? 'bg-basil text-white' : 'bg-lime text-white')}
           >
             <ShoppingBag size={24} />
-            {count > 0 && <span key={bump} className="absolute -right-0.5 -top-0.5 grid h-6 min-w-6 place-items-center rounded-full bg-lime px-1.5 text-xs font-bold text-basil-deep ring-2 ring-paper animate-pop">{count}</span>}
+            {count > 0 && <span key={bump} className="absolute -right-0.5 -top-0.5 grid h-6 min-w-6 place-items-center rounded-full bg-lime px-1.5 text-xs font-bold text-white ring-2 ring-paper animate-pop">{count}</span>}
           </button>
         </div>
         {items.slice(2).map((it) => <Tab key={it.href} {...it} />)}
@@ -169,30 +170,30 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>
             <Logo light />
-            <p className="mt-4 max-w-xs text-[15px] leading-relaxed">Продукты от фермеров и проверенных поставщиков. Собираем заказ при вас — привозим за час.</p>
-            <p className="mt-6 text-[13px] text-white/50">© {new Date().getFullYear()} Сочно. Демо-магазин.</p>
+            <p className="mt-4 max-w-xs text-[15px] leading-relaxed">Бытовая химия, средства для стирки и уборки, гигиена. Привозим до двери и поднимаем тяжёлые упаковки.</p>
+            <p className="mt-6 text-[13px] text-white/50">© {new Date().getFullYear()} Gulmar. Хозтовары с доставкой.</p>
           </div>
           <div>
             <h4 className="mb-4 font-semibold text-white">Каталог</h4>
             <ul className="space-y-2.5 text-[15px]">
-              {categories.slice(0, 6).map((c) => <li key={c.id}><a href={`#catalog-${c.id}`} className="hover:text-lime">{c.name}</a></li>)}
+              {categories.slice(0, 6).map((c) => <li key={c.id}><a href={`#catalog-${c.id}`} className="hover:text-peach">{c.name}</a></li>)}
             </ul>
           </div>
           <div>
             <h4 className="mb-4 font-semibold text-white">Покупателям</h4>
             <ul className="space-y-2.5 text-[15px]">
-              <li><a href="#account" className="hover:text-lime">Мои заказы</a></li>
-              <li><a href="#favorites" className="hover:text-lime">Избранное</a></li>
-              <li><a href="#catalog-deals" className="hover:text-lime">Акции</a></li>
-              <li><a href="#home" onClick={() => setTimeout(() => document.getElementById('delivery')?.scrollIntoView({ behavior: 'smooth' }), 50)} className="hover:text-lime">Доставка и оплата</a></li>
-              <li><a href="#admin" className="hover:text-lime">Для владельца магазина</a></li>
+              <li><a href="#account" className="hover:text-peach">Мои заказы</a></li>
+              <li><a href="#favorites" className="hover:text-peach">Избранное</a></li>
+              <li><a href="#catalog-deals" className="hover:text-peach">Акции</a></li>
+              <li><a href="#home" onClick={() => setTimeout(() => document.getElementById('delivery')?.scrollIntoView({ behavior: 'smooth' }), 50)} className="hover:text-peach">Доставка и оплата</a></li>
+              <li><a href="#admin" className="hover:text-peach">Для владельца магазина</a></li>
             </ul>
           </div>
           <div>
             <h4 className="mb-4 font-semibold text-white">Связаться</h4>
             <p className="font-display text-xl text-white">+7 700 000 00 00</p>
             <p className="mt-1 text-[15px]">Ежедневно с 8:00 до 23:00</p>
-            <p className="mt-3 text-[15px]">hello@sochno.kz</p>
+            <p className="mt-3 text-[15px]">hello@gulmar.kz</p>
             <div className="mt-5 flex flex-wrap gap-2 text-[13px]">
               {['Kaspi', 'Visa', 'Mastercard', 'Наличные'].map((m) => <span key={m} className="rounded-full bg-white/10 px-3 py-1.5">{m}</span>)}
             </div>

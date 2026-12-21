@@ -95,7 +95,7 @@ export const useShop = create<ShopState>()(
       setStatus: (id, status) => set((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, status } : o)) })),
       resetDemo: () => set({ products: SEED_PRODUCTS, categories: CATEGORIES, orders: demoOrders() }),
     }),
-    { name: 'sochno-shop-v3', storage },
+    { name: 'gulmar-shop-v1', storage },
   ),
 )
 
@@ -111,7 +111,7 @@ interface CartState {
   applyPromo: (code: string) => boolean
 }
 
-export const PROMOS: Record<string, number> = { 'СОЧНО10': 0.1, SOCHNO10: 0.1 }
+export const PROMOS: Record<string, number> = { GULMAR10: 0.1, 'ГУЛМАР10': 0.1 }
 
 export const useCart = create<CartState>()(
   persist(
@@ -132,7 +132,7 @@ export const useCart = create<CartState>()(
         set({ promo: c }); return true
       },
     }),
-    { name: 'sochno-cart-v1', storage },
+    { name: 'gulmar-cart-v1', storage },
   ),
 )
 
@@ -164,7 +164,7 @@ export const useFav = create<{ ids: string[]; toggle: (id: string) => boolean }>
         return on
       },
     }),
-    { name: 'sochno-fav-v1', storage },
+    { name: 'gulmar-fav-v1', storage },
   ),
 )
 
@@ -177,7 +177,7 @@ export const useUser = create<{ profile: Profile | null; signIn: (p: Profile) =>
       update: (p) => set({ profile: { ...(get().profile ?? { name: '', phone: '', address: '', apt: '' }), ...p } }),
       signOut: () => set({ profile: null }),
     }),
-    { name: 'sochno-user-v1', storage },
+    { name: 'gulmar-user-v1', storage },
   ),
 )
 

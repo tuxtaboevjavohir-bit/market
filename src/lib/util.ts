@@ -1,4 +1,3 @@
-import { PHOTOS } from '../data/photos'
 import { SEED_PRODUCTS } from '../data/catalog'
 const imgs = import.meta.glob('../assets/p/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 const byCode: Record<string, string> = {}
@@ -7,17 +6,14 @@ for (const [k, v] of Object.entries(imgs)) byCode[k.split('/').pop()!.replace('.
 /** Изображение по коду ассета или готовый URL (data:, https:). */
 export const imgSrc = (img: string) => byCode[img] ?? img
 
-/** Фото вместо иллюстрации для витрины: код иллюстрации → id товара с фото. */
-const PIC: Record<string, string> = {
-  '1f96c': 'p7', '1f95b': 'd1', '1f969': 'm1', '1f41f': 'f2', '1f950': 'b3', '1f9c3': 'r1',
-  '1f36b': 's1', '1f368': 'z2', '1f9fc': 'h1', '1f37c': 'k5', '1f9fa': 'h4', '1f35e': 'b1',
-  '1f36f': 's7', '1f34a': 'p4', '1f956': 'b2', '1f381': 'p7', '1f951': 'p14', '1f353': 'p7',
-  '1f345': 'p15', '1f955': 'p17', '1f95a': 'd4',
-}
-export const picSrc = (code: string) => {
-  const id = PIC[code] ?? SEED_PRODUCTS.find((p) => p.img === code)?.id
-  return (id && PHOTOS[id]) || imgSrc(code)
-}
+const PHOTO_BY_ID: Record<string, string> = {}
+for (const p of SEED_PRODUCTS) if (p.photo) PHOTO_BY_ID[p.id] = p.photo
+
+/** Фото товара по id (для заказов и витрины). */
+export const photoOf = (id: string) => PHOTO_BY_ID[id]
+
+/** Картинка для витрины: id товара → его фото, иначе иллюстрация по коду. */
+export const picSrc = (code: string) => PHOTO_BY_ID[code] ?? imgSrc(code)
 
 const nf = new Intl.NumberFormat('ru-RU')
 export const tenge = (n: number) => `${nf.format(Math.round(n))} ₸`
